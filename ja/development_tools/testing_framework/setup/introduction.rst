@@ -16,7 +16,7 @@
 
 テスティングフレームワークを依存関係に追加する
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-テスティングフレームワークは\ ``nablarch-testing``\ として提供される。テスト用のコンポーネント設定ファイルが読み込むデフォルト設定（\ ``nablarch/test/test-data.xml``\ ・\ ``nablarch/test/test-transaction.xml``\ など）は、別モジュール\ ``nablarch-testing-default-configuration``\ が提供する。いずれもテストでのみ使用するため、\ ``test``\ スコープで依存関係に追加する。
+テスティングフレームワークは\ ``nablarch-testing``\ として提供される。テスト用のコンポーネント設定ファイルが読み込むデフォルト設定（\ ``nablarch/test/test-data.xml``\ ・\ ``nablarch/test/test-transaction.xml``\ など）は、別モジュール\ ``nablarch-testing-default-configuration``\ が提供する。いずれもテストでのみ使用するため、\ ``test``\ スコープで依存関係に追加する。ただし、アプリケーションサーバ上で実行する取引単体テストでは、モックアップクラスなどが実行時に必要になる。そのため、本番用と分けたテスト用のビルド（\ Maven\ のプロファイルなど）に限って、スコープを付けずに追加する。このビルドで作ったwarファイルは、本番環境に配備しない。詳細は\ :ref:`取引単体テストの設定（HTTPメッセージング） <deal_unit_test_setting_http_messaging>`\ ・\ :ref:`取引単体テストの設定（MOMによるメッセージング） <deal_unit_test_setting_mom>`\ を参照。
 
 .. code-block:: xml
 
