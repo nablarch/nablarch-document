@@ -81,6 +81,9 @@
   * - ``htmlResourcesExtensionList``
     - ダンプディレクトリへコピーするHTMLリソースの拡張子
     - ``css``\ ・\ ``jpg``\ ・\ ``js``\ ・\ ``less``\ ・\ ``png``\ ・\ ``template``\ ・\ ``woff``\ ・\ ``eot``\ ・\ ``svg``\ ・\ ``ttf``
+  * - ``htmlResourcesRoot``
+    - HTMLリソースのコピーを抑止するかどうかの判定に使うディレクトリ。\ ``htmlDumpDir``\ からの相対パスで指定する（\ :ref:`HTMLリソースのコピーを抑止する <request_unit_test_setting_web-skip_resource_copy>`\ 参照）
+    - ``../htmlResources``
   * - ``jsTestResourceDir``
     - JavaScriptの自動テストで使用するリソースを配置したディレクトリ
     - ``src/test/webapp``
@@ -186,6 +189,8 @@
       value="src/test/resources/nablarch/test/http-request-test/html-check-config.csv"/>
   </component>
 
+.. _request_unit_test_setting_web-skip_resource_copy:
+
 HTMLリソースのコピーを抑止する
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 テストの実行時に次のシステムプロパティを指定すると、\ :ref:`リクエスト単体テスト（ウェブアプリケーション） <request_unit_test_web>`\ のHTMLダンプの出力時に、HTMLリソースをコピーしなくなる。CSSや画像ファイルなどの静的なHTMLリソースを頻繁に編集しない場合は、テストを実行するたびにHTMLリソースをコピーする必要はないため、このシステムプロパティを設定してもよい。
@@ -200,4 +205,4 @@ HTMLリソースのコピーを抑止する
 
 .. tip::
 
-  HTMLリソースのコピー先は、テストクラスごとのダンプディレクトリである。コピーを抑止するかどうかの判定には、ダンプディレクトリ直下の\ ``htmlResources``\ ディレクトリ（\ ``htmlResourcesRoot``\ で変更できる）の有無が使われる。このディレクトリはテスティングフレームワークが作成するものではなく、存在しない場合は、このシステムプロパティの指定の有無にかかわらずHTMLリソースがコピーされる。
+  HTMLリソースのコピー先は、テストクラスごとのダンプディレクトリである。コピーを抑止するかどうかの判定には、\ ``htmlDumpDir``\ を基準に\ ``htmlResourcesRoot``\ で指定したディレクトリ（デフォルト設定では、\ ``htmlDumpDir``\ と同じ階層の\ ``htmlResources``\ ）が存在するかどうかが使われる。このディレクトリはテスティングフレームワークが作成するものではなく、存在しない場合は、このシステムプロパティの指定の有無にかかわらずHTMLリソースがコピーされる。
