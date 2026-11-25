@@ -103,9 +103,12 @@ Mavenプラグインとして実行する場合は、pom.xmlにプラグイン�
       <plugin>
         <groupId>com.nablarch.framework</groupId>
         <artifactId>nablarch-testing-converter</artifactId>
+        <version>TBD_NTF_CONVERTER_VERSION</version>
       </plugin>
     </plugins>
   </build>
+
+プラグインの\ ``<version>``\ は必ず記述する。\ Nablarch\ の\ BOM\ （\ ``nablarch-bom``\ ）が管理するのは依存関係のバージョンだけで、プラグインのバージョンは管理しない。\ ``<version>``\ を省略すると、\ Maven\ が警告を出し、使われるバージョンが定まらない。
 
 Java\ のコードから呼び出す場合は、pom.xmlに\ ``nablarch-testing-converter``\ を依存関係として追加する。
 
@@ -212,6 +215,7 @@ pom.xmlのないディレクトリでも実行できる。
   <plugin>
     <groupId>com.nablarch.framework</groupId>
     <artifactId>nablarch-testing-converter</artifactId>
+    <version>TBD_NTF_CONVERTER_VERSION</version>
     <!-- <build><plugins> の内側に記述する -->
     <configuration>
       <excludeSheets>
@@ -333,6 +337,7 @@ Mavenプラグインでは、pom.xmlの\ ``<configuration>``\ に\ ``<xlsOutput>
   <plugin>
     <groupId>com.nablarch.framework</groupId>
     <artifactId>nablarch-testing-converter</artifactId>
+    <version>TBD_NTF_CONVERTER_VERSION</version>
     <!-- <build><plugins> の内側に記述する -->
     <configuration>
       <xlsOutput>
