@@ -242,7 +242,7 @@ YAML\ 形式で記述する場合は、\ ``nablarch-testing-yaml``\ を依存関
 
   <!-- テストデータコンバータ -->
   <component name="TestDataConverter_FormUrlEncoded"
-             class="com.example.test.core.file.FormUrlEncodedTestDataConverter"/>
+             class="please.change.me.test.core.file.FormUrlEncodedTestDataConverter"/>
 
 登録したコンバータは、\ ``file-type``\ に\ ``FormUrlEncoded``\ を指定した電文のテストデータに適用される。URLエンコードを行うコンバータを実装しておけば、テストデータに日本語のまま記述した値が、URLエンコード済みの値を記述した場合と同じように扱われる。
 

@@ -38,7 +38,7 @@ Nablarch Application Frameworkでは、\ :java:extdoc:`SystemTimeProvider <nabla
 .. code-block:: xml
 
   <!-- シーケンスオブジェクトを使用した採番設定 -->
-  <component name="idGenerator" class="com.example.common.idgenerator.OracleSequenceIdGenerator">
+  <component name="idGenerator" class="please.change.me.common.idgenerator.OracleSequenceIdGenerator">
     <property name="idTable">
       <map>
         <entry key="1101" value="SEQ_1"/> <!-- ID1採番用 -->
