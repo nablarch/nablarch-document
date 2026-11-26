@@ -94,9 +94,7 @@
 
 導入
 --------------------------------------------------
-本ツールは、Mavenプラグインとして実行する方法と、\ Java\ のコードから呼び出す方法の2通りで使用できる。既存のテストデータをまとめて変換する場合はMavenプラグインを、テストの実行時に変換する場合は\ Java\ のコードを使う。どちらを使うかによって、pom.xmlへの追加内容が異なる。
-
-Mavenプラグインとして実行する場合は、pom.xmlにプラグインを追加する。
+本ツールは、Mavenプラグインとして実行する。導入するには、pom.xmlにプラグインを追加する。
 
 .. code-block:: xml
 
@@ -113,22 +111,11 @@ Mavenプラグインとして実行する場合は、pom.xmlにプラグイン�
 
 プラグインの\ ``<version>``\ は必ず記述する。\ Nablarch\ の\ BOM\ （\ ``nablarch-bom``\ ）が管理するのは依存関係のバージョンだけで、プラグインのバージョンは管理しない。\ ``<version>``\ を省略すると、\ Maven\ が警告を出し、使われるバージョンが定まらない。
 
-Java\ のコードから呼び出す場合は、pom.xmlに\ ``nablarch-testing-converter``\ を依存関係として追加する。
-
-.. code-block:: xml
-
-  <!-- テストデータ変換ツール -->
-  <dependency>
-    <groupId>com.nablarch.framework</groupId>
-    <artifactId>nablarch-testing-converter</artifactId>
-    <scope>test</scope>
-  </dependency>
-
 使用方法
 --------------------------------------------------
 あらかじめ\ :ref:`導入 <testdata_converter-setup>`\ の手順を済ませておく。
 
-Mavenプラグインで一括変換する場合も、\ Java\ のコードから変換を呼び出す場合も、入力ディレクトリ配下を再帰的に探索し、入力ディレクトリからの相対パスを保ったまま出力ディレクトリへ書き出す。変換元が\ Excel\ 形式の場合は、拡張子が\ ``.xls``\ のファイルと\ ``.xlsx``\ のファイルをどちらも対象とする。\ Excel\ 形式と\ YAML\ 形式ではデータセクションのまとめ方が異なるため、出力の構造は次のように読み替わる。
+本ツールは、入力ディレクトリ配下を再帰的に探索し、入力ディレクトリからの相対パスを保ったまま出力ディレクトリへ書き出す。変換元が\ Excel\ 形式の場合は、拡張子が\ ``.xls``\ のファイルと\ ``.xlsx``\ のファイルをどちらも対象とする。\ Excel\ 形式と\ YAML\ 形式ではデータセクションのまとめ方が異なるため、出力の構造は次のように読み替わる。
 
 .. list-table::
   :class: white-space-normal
@@ -151,7 +138,7 @@ Excel\ 形式へは、変換元の拡張子によらず常に\ ``.xlsx``\ で書
 
   YAML\ 形式へ書き出す場合、本ツールはデータセクションごとに\ YAML\ ファイルを書き出すだけで、出力ディレクトリにある他のファイルは削除しない。変換元の\ Excel\ 形式のテストデータからシートを削除したり、シート名を変更したりしたあとで変換し直すと、元のシートの\ YAML\ ファイルが残る。残ったファイルを\ Excel\ 形式へ変換すると、削除したシートが復元される。このようなファイルが残っている場合は、本ツールがファイル名を警告のログに出力する。シートを削除したり、シート名を変更したりしたあとは、出力ディレクトリの該当するディレクトリを削除してから変換する。
 
-Mavenプラグインで一括変換する
+変換を実行する
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ``convert``\ ゴールを実行する。次の例は、\ Excel\ 形式のテストデータと同じディレクトリに\ YAML\ 形式のテストデータを書き出す。
 
@@ -227,100 +214,57 @@ pom.xmlのないディレクトリでも実行できる。
     </configuration>
   </plugin>
 
-Javaのコードから変換を呼び出す
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-変換を呼び出すクラスは\ ``nablarch.test.tool.converter.TestDataConverter``\ である。テストデータの形式変換を拡張する\ :java:extdoc:`nablarch.test.core.file.TestDataConverter <nablarch.test.core.file.TestDataConverter>`\ とは別のクラスである。変換元・変換先の形式と入出力ディレクトリだけを指定する場合は、4引数の\ ``convert``\ メソッドを呼び出す。戻り値は、変換したコンテナの件数である。コンテナは、\ Excel\ 形式ではブック、\ YAML\ 形式ではディレクトリであり、テストクラス1つ分のテストデータに相当する。
-
-.. code-block:: java
-
-  int count = TestDataConverter.convert(
-          DataFormat.XLS, DataFormat.YAML,
-          Paths.get("src/test/java/com/example/batch"),
-          Paths.get("src/test/java/com/example/batch"));
-
-絞り込みや上書きの可否を指定する場合は、\ ``ConversionRequest``\ を組み立てて渡す。絞り込みの条件は、Mavenプラグインの\ ``<includes>``\ ・\ ``<excludes>``\ ・\ ``<excludeSheets>``\ に対応する\ ``include``\ ・\ ``exclude``\ ・\ ``excludeSheet``\ メソッドで1件ずつ追加する。まとめて渡す場合は\ ``includes``\ ・\ ``excludes``\ ・\ ``excludeSheets``\ メソッドにリストを渡す。
-
-.. code-block:: java
-
-  ConversionRequest request = new ConversionRequest.Builder()
-          .sourceFormat(DataFormat.XLS)
-          .targetFormat(DataFormat.YAML)
-          .inputPath(Paths.get("src/test/java/com/example/batch"))
-          .outputPath(Paths.get("src/test/java/com/example/batch"))
-          .overwrite(true)
-          .include("**/*Test.xlsx")
-          .excludeSheet("abnormalCase")
-          .build();
-
-  int count = TestDataConverter.convert(request);
-
-.. tip::
-
-  出力先に一時ディレクトリを渡せば、変換結果をバージョン管理下に置かずに済む。テストの実行のたびに\ Excel\ 形式のテストデータを\ YAML\ 形式へ変換して読ませる、といった使い方ができる。\ ``TestDataConverter``\ は出力先を引数で受け取るだけで一時か永続かを区別しないため、後始末はテストコード側で行う。
-
 .. _testdata_converter-xls_format:
 
 Excel形式の出力を整形する
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 YAML\ 形式へ書き出す場合、本ツールは記法どおりに書くだけで、整形の設定を持たない。AIエージェントが読むことを前提としているためである。\ Excel\ 形式へ書き出す場合は、人が見て編集することを前提に、行の種別ごとの装飾やレイアウトを付けて読みやすく整える。この整形は設定で変更でき、設定しなかった項目にはデフォルト値が適用される。
 
-設定できる項目とデフォルト値は次のとおりである。背景色は、Mavenプラグインでは\ Apache POI\ の\ ``IndexedColors``\ の列挙定数名（\ `IndexedColorsの一覧(外部サイト、英語) <https://poi.apache.org/apidocs/dev/org/apache/poi/ss/usermodel/IndexedColors.html>`_\ 参照）で、\ Java\ のコードでは\ ``IndexedColors.AQUA.getIndex()``\ が返すインデックス値で指定する。
+設定できる項目とデフォルト値は次のとおりである。背景色は、\ Apache POI\ の\ ``IndexedColors``\ の列挙定数名（\ `IndexedColorsの一覧(外部サイト、英語) <https://poi.apache.org/apidocs/dev/org/apache/poi/ss/usermodel/IndexedColors.html>`_\ 参照）で指定する。
 
 .. list-table::
   :class: white-space-normal
-  :widths: 26,18,20,36
+  :widths: 30,20,50
   :header-rows: 1
 
   * - 設定項目
     - デフォルト
-    - Java\ のメソッド
     - 説明
   * - ``testShotsHeaderColor``
     - ``LIME``
-    - ``withTestShotsHeaderColor``
     - テストショット一覧（\ ``LIST_MAP``\ のうち識別子が\ ``testShots``\ のデータブロック）のヘッダ行の背景色
   * - ``setupHeaderColor``
     - ``PALE_BLUE``
-    - ``withSetupHeaderColor``
     - ``SETUP_TABLE``\ ・\ ``SETUP_FIXED``\ ・\ ``SETUP_VARIABLE``\ のヘッダ行の背景色
   * - ``expectedHeaderColor``
     - ``LIGHT_YELLOW``
-    - ``withExpectedHeaderColor``
     - ``EXPECTED_``\ で始まるデータブロックと\ ``RESPONSE_``\ で始まるデータブロックのヘッダ行の背景色
   * - ``otherHeaderColor``
     - ``LAVENDER``
-    - ``withOtherHeaderColor``
     - ``MESSAGE``\ ・\ ``LIST_MAP``\ （識別子が\ ``testShots``\ 以外）のヘッダ行の背景色
   * - ``markerColumnColor``
     - ``LIGHT_ORANGE``
-    - ``withMarkerColumnColor``
     - カラム名が0件のデータブロックに合成されるマーカーカラム（\ ``[EMPTY]``\ ）の背景色。入力に元からあったマーカーカラムは中間モデルに入らないため、着色の対象にならない
   * - ``autoColumnWidth``
     - ``true``
-    - ``withAutoColumnWidth``
     - 各列の値の最大文字数に合わせて列幅を自動調整するかどうか
   * - ``maxColumnWidthChars``
     - ``20``
-    - ``withMaxColumnWidthChars``
     - 列幅を自動調整する場合の上限文字数。1以上を指定する
   * - ``drawBlockBorder``
     - ``true``
-    - ``withBlockBorder``
     - データブロックの外枠に細線の罫線を引くかどうか
   * - ``drawCellBorder``
     - ``true``
-    - ``withCellBorder``
     - データブロック内のセル間に罫線を引くかどうか
   * - ``displayGridlines``
     - ``false``
-    - ``withDisplayGridlines``
     - シートのグリッド線を表示するかどうか
   * - ``blankRowsBetweenBlocks``
     - ``1``
-    - ``withBlankRowsBetweenBlocks``
     - データブロックの間に挿入する空行数。0以上を指定する
 
-Mavenプラグインでは、pom.xmlの\ ``<configuration>``\ に\ ``<xlsOutput>``\ を追加し、設定項目名を要素名として記述する。
+pom.xmlの\ ``<configuration>``\ に\ ``<xlsOutput>``\ を追加し、設定項目名を要素名として記述する。
 
 .. code-block:: xml
 
@@ -337,21 +281,3 @@ Mavenプラグインでは、pom.xmlの\ ``<configuration>``\ に\ ``<xlsOutput>
       </xlsOutput>
     </configuration>
   </plugin>
-
-Java\ のコードでは、\ ``ExcelFormatConfig.defaults()``\ を基点に、上表の「\ Java\ のメソッド」列のメソッドで値を差し替え、\ ``ConversionRequest``\ に渡す。
-
-.. code-block:: java
-
-  ExcelFormatConfig config = ExcelFormatConfig.defaults()
-          .withSetupHeaderColor(IndexedColors.AQUA.getIndex())
-          .withCellBorder(false)
-          .withBlankRowsBetweenBlocks(2);
-
-  ConversionRequest request = new ConversionRequest.Builder()
-          .sourceFormat(DataFormat.YAML)
-          .targetFormat(DataFormat.XLS)
-          .inputPath(Paths.get("src/test/java/com/example/batch"))
-          .outputPath(Paths.get("src/test/java/com/example/batch"))
-          .overwrite(true)
-          .excelFormatConfig(config)
-          .build();
