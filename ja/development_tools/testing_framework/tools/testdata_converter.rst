@@ -150,8 +150,6 @@ Excel\ 形式へは、変換元の拡張子によらず常に\ ``.xlsx``\ で書
     -Dnablarch-testing-converter.input=src/test/java/com/example/batch \
     -Dnablarch-testing-converter.output=src/test/java/com/example/batch
 
-pom.xmlのないディレクトリでも実行できる。
-
 指定できるパラメータは次のとおりである。いずれも、コマンドラインの\ ``-D``\ オプションでも、pom.xmlの\ ``<configuration>``\ でも指定できる。pom.xmlに書く場合の要素名は、パラメータ名から\ ``nablarch-testing-converter.``\ を除いたものである。
 
 .. list-table::
