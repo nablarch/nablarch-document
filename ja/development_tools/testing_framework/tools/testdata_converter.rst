@@ -104,7 +104,13 @@
       <plugin>
         <groupId>com.nablarch.framework</groupId>
         <artifactId>nablarch-testing-converter</artifactId>
-        <version>TBD_NTF_CONVERTER_VERSION</version>
+
+        <!--
+        使用するNablarchのバージョンに含まれる本ツールのバージョンを指定する。
+        この例は6u4に含まれる1.0.0を指定している。
+        -->
+        <version>1.0.0</version>
+
       </plugin>
     </plugins>
   </build>
@@ -203,7 +209,7 @@ Excel\ 形式へは、変換元の拡張子によらず常に\ ``.xlsx``\ で書
   <plugin>
     <groupId>com.nablarch.framework</groupId>
     <artifactId>nablarch-testing-converter</artifactId>
-    <version>TBD_NTF_CONVERTER_VERSION</version>
+    <version>1.0.0</version>
     <!-- <build><plugins> の内側に記述する -->
     <configuration>
       <excludeSheets>
@@ -269,7 +275,7 @@ pom.xmlの\ ``<configuration>``\ に\ ``<xlsOutput>``\ を追加し、設定項�
   <plugin>
     <groupId>com.nablarch.framework</groupId>
     <artifactId>nablarch-testing-converter</artifactId>
-    <version>TBD_NTF_CONVERTER_VERSION</version>
+    <version>1.0.0</version>
     <!-- <build><plugins> の内側に記述する -->
     <configuration>
       <xlsOutput>
