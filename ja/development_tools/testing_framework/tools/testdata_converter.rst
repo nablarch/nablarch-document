@@ -216,6 +216,30 @@ Excel\ 形式へは、変換元の拡張子によらず常に\ ``.xlsx``\ で書
     </configuration>
   </plugin>
 
+電文のテストデータを変換するときは、プロジェクトの設定に合わせて、次の設定を pom.xml の\ ``<configuration>``\ に記述する。本ツールは、プロジェクトの環境設定ファイルやテスト用のコンポーネント定義を読まないため、同じ内容をここに書く必要がある。プロジェクトが既定の設定のままなら、記述しなくてよい。
+
+.. list-table::
+  :class: white-space-normal
+  :widths: 24,76
+  :header-rows: 1
+
+  * - 設定項目
+    - 説明
+  * - ``<fwHeaderFields>``
+    - FW制御ヘッダの項目名。子要素\ ``<fwHeaderField>``\ に1件ずつ記述する。FW制御ヘッダの項目名を既定から変えているプロジェクトが、環境設定ファイルの\ ``reader.fwHeaderfields``\ に指定している項目名を書く。指定すると既定の項目名（\ ``requestId``\ ・\ ``userId``\ ・\ ``resendFlag``\ ・\ ``resultCode``\ ）を置き換えるため、既定の項目名も使う場合は、あわせて書く。項目名にカンマと前後の空白は書けない。省略時は既定の項目名で変換する
+
+.. code-block:: xml
+
+  <configuration>
+    <fwHeaderFields>
+      <fwHeaderField>requestId</fwHeaderField>
+      <fwHeaderField>userId</fwHeaderField>
+      <fwHeaderField>resendFlag</fwHeaderField>
+      <fwHeaderField>resultCode</fwHeaderField>
+      <fwHeaderField>addHeader</fwHeaderField>
+    </fwHeaderFields>
+  </configuration>
+
 .. _testdata_converter-xls_format:
 
 Excel形式の出力を整形する
