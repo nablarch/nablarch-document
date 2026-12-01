@@ -279,6 +279,17 @@ Excel\ 形式のテストデータの\ ``\r``\ （バックスラッシュと\ `
 
   また、値が文字列の\ ``_x000D_``\ そのものである場合、YAML\ 形式から\ Excel\ 形式へ変換すると、\ CR\ として読まれる。この文字列は、Excel\ のファイルの中で\ CR\ を表すためである。
 
+.. _testdata_converter-master_data:
+
+マスタデータのテストデータを変換する
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+:ref:`マスタデータ投入ツール <master_data_tool>`\ のマスタデータファイル（\ ``MASTER_DATA.xlsx``\ ）も、自動テストのテストデータと同じように、\ Excel\ 形式から\ YAML\ 形式へ変換できる。ただし、マスタデータ投入ツールが読み込むファイルの置き方は、自動テストのテストデータと異なるため、変換した\ YAML\ ファイルを置き直す。
+
+* \ ``MASTER_DATA.xlsx``\ を変換すると、ディレクトリ\ ``MASTER_DATA/``\ の配下に、シートごとの\ ``<シート名>.yaml``\ が書き出される（「使用方法」の、変換の方向ごとの出力の構造のとおり）
+* マスタデータ投入ツールは、\ ``masterdata.dir``\ の直下の、\ ``masterdata.file``\ に指定したパターンに一致するファイルを読む。\ ``MASTER_DATA/<シート名>.yaml``\ を、\ ``masterdata.dir``\ の直下に、\ ``MASTER_DATA*.yaml``\ に一致する名前（例: ``MASTER_DATA_<シート名>.yaml``\ ）で置き直す。\ ``masterdata.file``\ は、\ ``MASTER_DATA*.yaml``\ にする
+* \ YAML\ 形式では、1つのファイルが1つのデータセクションである。このため、\ Excel\ 形式の複数のシートは、複数のファイルに分かれる
+* \ ``masterdata.dir``\ の直下に並べた\ ``MASTER_DATA*.yaml``\ を、1つの\ ``MASTER_DATA.xlsx``\ に戻す変換は、対象外である
+
 .. _testdata_converter-xls_format:
 
 Excel形式の出力を整形する
