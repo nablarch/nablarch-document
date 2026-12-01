@@ -74,6 +74,7 @@
 * \ Excel\ 形式の1つのシートに、同じ識別子の\ ``LIST_MAP``\ または\ ``MESSAGE``\ が複数ある場合は、テスティングフレームワークと同じく最初のデータブロックだけを変換し、2つ目以降は出力しない。\ ``LIST_MAP``\ では出力しないことを警告し、\ ``MESSAGE``\ では警告を出さない
 * \ Excel\ 形式のテーブルと\ ``LIST_MAP``\ で、カラム名の行に同じ名前のカラムが複数ある場合は、右側の列の値を採用し、警告を出して変換を続ける。テスティングフレームワークも\ Excel\ 形式から読み込む際に右側の列の値を採用するため、同じ結果になる。警告には、ファイル名・シート名・データブロックの識別子・重複したカラム名が含まれる。意図しない重複であれば、変換元のカラム名の行を確認する
 * ファイル・電文のディレクティブは、データブロックに書かれたものと\ ``file-type``\ だけを出力する。\ :ref:`ディレクティブのデフォルト値 <testdata_setting-directive_defaults>`\ や、テスティングフレームワークが補う既定値（可変長ファイルの\ ``field-separator``\ の\ ``,``\ など）は出力しない。出力すると、変換した時点のデフォルト値や既定値がデータブロックに書き込まれ、変換した後にデフォルト値の設定を変えても、そのデータブロックには反映されなくなるためである
+* 同期応答メッセージ送信の電文の\ ``\r``\ （バックスラッシュと\ ``r``\ の2文字）と\ CR\ は、プロジェクトの\ ``messagingTestDataParser``\ の設定によって、テスティングフレームワークが読む値が変わる。設定と\ ``<sendSyncInterpretsLineSeparator>``\ の指定が合っていないと、変換の前後で値が変わる。指定を省略した場合は、値が変わるおそれがあることを警告する（\ :ref:`同期応答メッセージ送信の電文の改行 <testdata_converter-send_sync_line_separator>`\ ）
 
 .. _testdata_converter-unconvertible:
 
@@ -216,7 +217,7 @@ Excel\ 形式へは、変換元の拡張子によらず常に\ ``.xlsx``\ で書
     </configuration>
   </plugin>
 
-電文のテストデータを変換するときは、プロジェクトの設定に合わせて、次の設定を pom.xml の\ ``<configuration>``\ に記述する。本ツールは、プロジェクトの環境設定ファイルやテスト用のコンポーネント定義を読まないため、同じ内容をここに書く必要がある。プロジェクトが既定の設定のままなら、記述しなくてよい。
+電文のテストデータを変換するときは、プロジェクトの設定に合わせて、次の設定を pom.xml の\ ``<configuration>``\ に記述する。本ツールは、プロジェクトの環境設定ファイルやテスト用のコンポーネント定義を読まないため、同じ内容をここに書く必要がある。どちらも、プロジェクトが既定の設定のままなら、記述しなくてよい。
 
 .. list-table::
   :class: white-space-normal
@@ -227,6 +228,8 @@ Excel\ 形式へは、変換元の拡張子によらず常に\ ``.xlsx``\ で書
     - 説明
   * - ``<fwHeaderFields>``
     - FW制御ヘッダの項目名。子要素\ ``<fwHeaderField>``\ に1件ずつ記述する。FW制御ヘッダの項目名を既定から変えているプロジェクトが、環境設定ファイルの\ ``reader.fwHeaderfields``\ に指定している項目名を書く。指定すると既定の項目名（\ ``requestId``\ ・\ ``userId``\ ・\ ``resendFlag``\ ・\ ``resultCode``\ ）を置き換えるため、既定の項目名も使う場合は、あわせて書く。項目名にカンマと前後の空白は書けない。省略時は既定の項目名で変換する
+  * - ``<sendSyncInterpretsLineSeparator>``
+    - 同期応答メッセージ送信の電文（取引単体テストの要求電文・応答電文）を読むパーサ（\ ``messagingTestDataParser``\ ）に、\ ``LineSeparatorInterpreter``\ を設定しているかどうか。設定していないプロジェクトは\ ``false``\ を指定する。詳しくは、\ :ref:`同期応答メッセージ送信の電文の改行 <testdata_converter-send_sync_line_separator>`\ を参照
 
 .. code-block:: xml
 
@@ -238,7 +241,42 @@ Excel\ 形式へは、変換元の拡張子によらず常に\ ``.xlsx``\ で書
       <fwHeaderField>resultCode</fwHeaderField>
       <fwHeaderField>addHeader</fwHeaderField>
     </fwHeaderFields>
+    <!-- messagingTestDataParser に LineSeparatorInterpreter を設定していないプロジェクトだけ記述する -->
+    <sendSyncInterpretsLineSeparator>false</sendSyncInterpretsLineSeparator>
   </configuration>
+
+.. _testdata_converter-send_sync_line_separator:
+
+同期応答メッセージ送信の電文の改行
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Excel\ 形式のテストデータの\ ``\r``\ （バックスラッシュと\ ``r``\ の2文字）は、テスティングフレームワークが読むときに、改行（\ CR\ ）に変換されるかどうかが、テストデータを読むパーサの設定で決まる。\ ``LineSeparatorInterpreter``\ を設定しているパーサでは\ CR\ に変換され、設定していないパーサでは2文字のまま読まれる。同期応答メッセージ送信の電文（取引単体テストの要求電文・応答電文）は、プロジェクトが\ ``messagingTestDataParser``\ の名前で登録したパーサで読まれる。このパーサに\ ``LineSeparatorInterpreter``\ を設定していないプロジェクトでは、\ ``\r``\ が2文字のまま読まれる。\ :ref:`同期応答メッセージ送信・HTTPメッセージ送信のテストデータの読み込みを設定する <deal_unit_test_setting_http_messaging-send_sync_test_data>`\ で示した設定例は、このパーサに\ ``LineSeparatorInterpreter``\ を設定していない。
+
+本ツールはプロジェクトの設定を読めないため、\ ``<sendSyncInterpretsLineSeparator>``\ で、パーサの設定を指定する。この設定は、同期応答メッセージ送信の電文だけに働く。表データ、ファイル、\ ``MESSAGE``\ などは、指定によらず、\ ``\r``\ を\ CR\ に変換して読む。
+
+.. list-table::
+  :class: white-space-normal
+  :widths: 20,40,40
+  :header-rows: 1
+
+  * - 指定
+    - Excel\ 形式から\ YAML\ 形式へ
+    - YAML\ 形式から\ Excel\ 形式へ
+  * - ``true``\ （省略時）
+    - \ ``\r``\ は、\ CR\ に変換して書く
+    - CR は、\ ``\r``\ に変換して書く
+  * - ``false``
+    - \ ``\r``\ は、2文字のまま書く
+    - CR は、\ ``\r``\ に変換せず、\ CR\ のまま書く。2文字は、2文字のまま書く
+
+\ ``true``\ は\ ``LineSeparatorInterpreter``\ を設定しているパーサ、\ ``false``\ は設定していないパーサに対応する。パーサの設定と指定が合っていれば、変換の前後で、テスティングフレームワークが読む値は同じになる。合っていないと、値が変わる。
+
+指定を省略した場合は\ ``true``\ と同じに変換するが、Excel\ 形式から\ YAML\ 形式へは電文のセルに\ ``\r``\ があるとき、YAML\ 形式から\ Excel\ 形式へは値に\ CR\ があるときに、値が変わるおそれがあることを警告する。\ ``true``\ か\ ``false``\ を指定すると、警告しない。
+
+.. important::
+
+  ``false``\ を指定したとき、同期応答メッセージ送信の電文のフィールド名・レコード種別・識別子に\ ``\r``\ （2文字）を含めると、Excel\ 形式から\ YAML\ 形式への変換が中断する。これらの名前は、常に\ ``LineSeparatorInterpreter``\ を通して読むためである。
+
+  また、値が文字列の\ ``_x000D_``\ そのものである場合、YAML\ 形式から\ Excel\ 形式へ変換すると、\ CR\ として読まれる。この文字列は、Excel\ のファイルの中で\ CR\ を表すためである。
 
 .. _testdata_converter-xls_format:
 

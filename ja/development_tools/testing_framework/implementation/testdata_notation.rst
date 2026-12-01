@@ -1681,7 +1681,7 @@ null・空文字・改行と特殊記法の書き方は、形式ごとに以下�
     -
   * - 改行文字
     - ``"\r"``\ （CR\ ）・\ ``"\n"``\ （LF\ ）
-    - YAML\ のパーサが制御文字に変換する。バックスラッシュと ``r``\ の2文字（\ ``"\\r"``\ ）を含む値は書けない。\ Excel\ 形式ではこの2文字が必ず\ CR\ に変換されるため、この2文字を含む値はテスティングフレームワークの仕様上存在せず、\ YAML\ 形式ではエラーになる。\ ``"\\n"``\ は\ Excel\ 形式と同じく2文字のまま残る
+    - YAML\ のパーサが制御文字に変換する。バックスラッシュと ``r``\ の2文字（\ ``"\\r"``\ ）を含む値は書けない。\ Excel\ 形式では、通常この2文字は\ CR\ に変換されるため、この2文字を含む値はテスティングフレームワークの仕様上存在せず、\ YAML\ 形式ではエラーになる。ただし、同期応答メッセージ送信の電文（\ ``expected_request_header_messages``\ ・\ ``expected_request_body_messages``\ ・\ ``response_header_messages``\ ・\ ``response_body_messages``\ ）は、プロジェクトの\ ``messagingTestDataParser``\ に\ ``LineSeparatorInterpreter``\ を設定していない場合、\ Excel\ 形式でもこの2文字が\ CR\ に変換されず2文字のまま読まれるため、\ YAML\ 形式でもこの2文字を書ける（\ :ref:`同期応答メッセージ送信の電文の改行 <testdata_converter-send_sync_line_separator>`\ 参照）。\ ``"\\n"``\ は\ Excel\ 形式と同じく2文字のまま残る
 
 実際の記述例は :ref:`null・空文字・改行など特殊な値を記述する <testdata_examples-special_notation>` を参照。
 
