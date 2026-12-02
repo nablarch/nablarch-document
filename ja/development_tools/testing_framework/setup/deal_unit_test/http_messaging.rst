@@ -119,7 +119,7 @@ Excel形式の場合
     </property>
   </component>
 
-\ :ref:`特殊記法 <testdata_notation-special_notation>`\ を解釈するクラス（Interpreter）は、\ :ref:`テスト用のコンポーネント設定ファイル <testing_framework_introduction-test_component_config>`\ がimportしているデフォルト設定\ ``nablarch/test/test-data.xml``\ に定義されているもののうち、次の3つを指定する。
+\ :ref:`テスト用のコンポーネント設定ファイル <testing_framework_introduction-test_component_config>`\ がimportしているデフォルト設定\ ``nablarch/test/test-data.xml``\ は、\ ``nablarch/test/test-data-interpreter.xml``\ をimportしている。\ :ref:`特殊記法 <testdata_notation-special_notation>`\ を解釈するクラス（Interpreter）のうち、このファイルに定義されているものから、次の3つを指定する。
 
 * ``nullInterpreter``
 
