@@ -254,7 +254,7 @@ You can configure in the property file described in :ref:`log-app_log_setting`.
 Description rules
  The properties to be specified when using :java:extdoc:`JaxRsAccessJsonLogFormatter <nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter>` are as follows.
  
- httpAccessLogFormatter.className ``required``
+ jaxRsAccessLogFormatter.className ``required``
   To output logs in JSON format, specify :java:extdoc:`JaxRsAccessJsonLogFormatter <nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter>`.
 
  .. _jaxrs_access_log-prop_begin_targets:
@@ -343,12 +343,12 @@ Description rules
 Example of the description
  .. code-block:: properties
 
-  httpAccessLogFormatter.className=nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter
-  httpAccessLogFormatter.structuredMessagePrefix=$JSON$
-  httpAccessLogFormatter.beginTargets=sessionId,url,method
-  httpAccessLogFormatter.endTargets=sessionId,url,statusCode
-  httpAccessLogFormatter.beginLabel=HTTP ACCESS BEGIN
-  httpAccessLogFormatter.endLabel=HTTP ACCESS END
+  jaxRsAccessLogFormatter.className=nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter
+  jaxRsAccessLogFormatter.structuredMessagePrefix=$JSON$
+  jaxRsAccessLogFormatter.beginTargets=sessionId,url,method
+  jaxRsAccessLogFormatter.endTargets=sessionId,url,statusCode
+  jaxRsAccessLogFormatter.beginLabel=HTTP ACCESS BEGIN
+  jaxRsAccessLogFormatter.endLabel=HTTP ACCESS END
 
 .. _jaxrs_access_log-session_store_id:
 
