@@ -265,7 +265,7 @@ Description rules
   Output items that can be specified and default output items
    :Label: label ``default``
    :Request ID: requestId ``default``
-   :Usre ID: userId ``default``
+   :User ID: userId ``default``
    :HTTP Session ID: sessionId ``default``
    :Session Store ID: sessionStoreId
    :URL: url ``default``
@@ -294,7 +294,7 @@ Description rules
    :Status code: statusCode ``default``
    :Start date and time: startTime ``default``
    :End date and time: endTime ``default``
-   :Executuion time: executionTime ``default``
+   :Execution time: executionTime ``default``
    :Maximum memory: maxMemory ``default``
    :Free memory(at start): freeMemory ``default``
    :Response body: responseBody
@@ -328,11 +328,11 @@ Description rules
 
  jaxRsAccessLogFormatter.beginLabel
   Value to be output to the label in the log at the start of the request process.
-  Default is ``"HTTP ACCESS BEGIN"``。
+  Default is ``"HTTP ACCESS BEGIN"``.
 
  jaxRsAccessLogFormatter.endLabel
   Value to be output to the label in the log at the end of the request process.
-  Default is ``"HTTP ACCESS END"``。
+  Default is ``"HTTP ACCESS END"``.
 
  jaxRsAccessLogFormatter.structuredMessagePrefix
   A marker string given at the beginning of a message to identify that the message string after formatting has been formatted into JSON format.

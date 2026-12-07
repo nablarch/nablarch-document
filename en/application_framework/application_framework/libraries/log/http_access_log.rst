@@ -217,7 +217,7 @@ Description rules
     For status code conversion rules, see :ref:`http_response_handler-convert_status_code`.
 
   .. important::
-   Value of the ``status code (client)`` may be different form the internal code when system errors such as JSP error occur after the HTTP access log handler is processed.
+   Value of the ``status code (client)`` may be different from the internal code when system errors such as JSP error occur after the HTTP access log handler is processed.
    Since a separate failure monitoring log is output as system error in such cases,
    consider the possibility that this value may be incorrect whenever a failure monitoring log is generated and verify the log.
 
@@ -307,7 +307,7 @@ Description rules
   Output items that can be specified and default output items
    :Label: label ``default``
    :Request ID: requestId ``default``
-   :Usre ID: userId ``default``
+   :User ID: userId ``default``
    :HTTP Session ID: sessionId ``default``
    :Session Store ID: sessionStoreId
    :URL: url ``default``
@@ -352,7 +352,7 @@ Description rules
    :Content path: contentPath ``default``
    :Start date and time: startTime ``default``
    :End date and time: endTime ``default``
-   :Executuion time: executionTime ``default``
+   :Execution time: executionTime ``default``
    :Maximum memory: maxMemory ``default``
    :Free memory(at start): freeMemory ``default``
 
@@ -395,19 +395,19 @@ Description rules
 
  httpAccessLogFormatter.beginLabel
   Value to be output to the label in the log at the start of the request process.
-  Default is ``"HTTP ACCESS BEGIN"``。
+  Default is ``"HTTP ACCESS BEGIN"``.
 
  httpAccessLogFormatter.parametersLabel
   Value to be output to the label in the log after hidden parameter decryption.
-  Default is ``"PARAMETERS"``。
+  Default is ``"PARAMETERS"``.
 
  httpAccessLogFormatter.dispatchingClassLabel
   Value to be output to the label in the log after determining the dispatch class.
-  Default is ``"DISPATCHING CLASS"``。
+  Default is ``"DISPATCHING CLASS"``.
 
  httpAccessLogFormatter.endLabel
   Value to be output to the label in the log at the end of the request process.
-  Default is ``"HTTP ACCESS END"``。
+  Default is ``"HTTP ACCESS END"``.
 
  httpAccessLogFormatter.structuredMessagePrefix
   A marker string given at the beginning of a message to identify that the message string after formatting has been formatted into JSON format.
