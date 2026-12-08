@@ -254,7 +254,7 @@ You can configure in the property file described in :ref:`log-app_log_setting`.
 Description rules
  The properties to be specified when using :java:extdoc:`JaxRsAccessJsonLogFormatter <nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter>` are as follows.
  
- httpAccessLogFormatter.className ``required``
+ jaxRsAccessLogFormatter.className ``required``
   To output logs in JSON format, specify :java:extdoc:`JaxRsAccessJsonLogFormatter <nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter>`.
 
  .. _jaxrs_access_log-prop_begin_targets:
@@ -265,7 +265,7 @@ Description rules
   Output items that can be specified and default output items
    :Label: label ``default``
    :Request ID: requestId ``default``
-   :Usre ID: userId ``default``
+   :User ID: userId ``default``
    :HTTP Session ID: sessionId ``default``
    :Session Store ID: sessionStoreId
    :URL: url ``default``
@@ -294,7 +294,7 @@ Description rules
    :Status code: statusCode ``default``
    :Start date and time: startTime ``default``
    :End date and time: endTime ``default``
-   :Executuion time: executionTime ``default``
+   :Execution time: executionTime ``default``
    :Maximum memory: maxMemory ``default``
    :Free memory(at start): freeMemory ``default``
    :Response body: responseBody
@@ -328,11 +328,11 @@ Description rules
 
  jaxRsAccessLogFormatter.beginLabel
   Value to be output to the label in the log at the start of the request process.
-  Default is ``"HTTP ACCESS BEGIN"``。
+  Default is ``"HTTP ACCESS BEGIN"``.
 
  jaxRsAccessLogFormatter.endLabel
   Value to be output to the label in the log at the end of the request process.
-  Default is ``"HTTP ACCESS END"``。
+  Default is ``"HTTP ACCESS END"``.
 
  jaxRsAccessLogFormatter.structuredMessagePrefix
   A marker string given at the beginning of a message to identify that the message string after formatting has been formatted into JSON format.
@@ -343,12 +343,12 @@ Description rules
 Example of the description
  .. code-block:: properties
 
-  httpAccessLogFormatter.className=nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter
-  httpAccessLogFormatter.structuredMessagePrefix=$JSON$
-  httpAccessLogFormatter.beginTargets=sessionId,url,method
-  httpAccessLogFormatter.endTargets=sessionId,url,statusCode
-  httpAccessLogFormatter.beginLabel=HTTP ACCESS BEGIN
-  httpAccessLogFormatter.endLabel=HTTP ACCESS END
+  jaxRsAccessLogFormatter.className=nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter
+  jaxRsAccessLogFormatter.structuredMessagePrefix=$JSON$
+  jaxRsAccessLogFormatter.beginTargets=sessionId,url,method
+  jaxRsAccessLogFormatter.endTargets=sessionId,url,statusCode
+  jaxRsAccessLogFormatter.beginLabel=HTTP ACCESS BEGIN
+  jaxRsAccessLogFormatter.endLabel=HTTP ACCESS END
 
 .. _jaxrs_access_log-session_store_id:
 

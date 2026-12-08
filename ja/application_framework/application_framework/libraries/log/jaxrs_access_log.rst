@@ -256,7 +256,7 @@ HTTPアクセスログの各項目もJSONの値として出力するには、
  :java:extdoc:`JaxRsAccessJsonLogFormatter <nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter>` を用いる際に
  指定するプロパティは以下の通り。
  
- httpAccessLogFormatter.className ``必須``
+ jaxRsAccessLogFormatter.className ``必須``
   JSON形式でログを出力する場合、
   :java:extdoc:`JaxRsAccessJsonLogFormatter <nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter>` を指定する。
 
@@ -350,12 +350,12 @@ HTTPアクセスログの各項目もJSONの値として出力するには、
 記述例
  .. code-block:: properties
 
-  httpAccessLogFormatter.className=nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter
-  httpAccessLogFormatter.structuredMessagePrefix=$JSON$
-  httpAccessLogFormatter.beginTargets=sessionId,url,method
-  httpAccessLogFormatter.endTargets=sessionId,url,statusCode
-  httpAccessLogFormatter.beginLabel=HTTP ACCESS BEGIN
-  httpAccessLogFormatter.endLabel=HTTP ACCESS END
+  jaxRsAccessLogFormatter.className=nablarch.fw.jaxrs.JaxRsAccessJsonLogFormatter
+  jaxRsAccessLogFormatter.structuredMessagePrefix=$JSON$
+  jaxRsAccessLogFormatter.beginTargets=sessionId,url,method
+  jaxRsAccessLogFormatter.endTargets=sessionId,url,statusCode
+  jaxRsAccessLogFormatter.beginLabel=HTTP ACCESS BEGIN
+  jaxRsAccessLogFormatter.endLabel=HTTP ACCESS END
 
 .. _jaxrs_access_log-session_store_id:
 
