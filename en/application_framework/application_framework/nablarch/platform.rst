@@ -42,7 +42,7 @@ Test environment of Nablarch framework
 The Nablarch framework has been tested and verified to operate properly in the following environments.
 
 Java
- * Java SE 17/21 [#java21]_
+ * Java SE 17/21 [#java21]_/25 [#java25]_
 
 Database
  * Oracle Database 19c/21c/23ai
@@ -72,3 +72,4 @@ Browser
   * Safari
 
 .. [#java21] When used with Java21, the configurations are required to be changed separately. For information on how to configure, see :doc:`../blank_project/setup_blankProject/setup_Java21`.
+.. [#java25] When used with Java25, the configurations are required to be changed separately. For information on how to configure, see :doc:`../blank_project/setup_blankProject/setup_Java25`.

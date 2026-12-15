@@ -11,6 +11,7 @@ Initial Setup Procedure
    setup_blankProject/setup_NablarchBatch
    setup_blankProject/setup_NablarchBatch_Dbless
    setup_blankProject/setup_Java21
+   setup_blankProject/setup_Java25
 
 .. toctree::
    :maxdepth: 1
