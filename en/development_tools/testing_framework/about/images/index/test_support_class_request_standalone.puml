@@ -1,0 +1,21 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+hide members
+hide circle
+title Support Classes for Request Unit Test\n(Nablarch Batch Application and Messaging)
+abstract class TestEventDispatcher
+abstract class StandaloneTestSupportTemplate
+class BatchRequestTestSupport
+class MessagingRequestTestSupport
+class MessagingReceiveTestSupport
+TestEventDispatcher <|-- StandaloneTestSupportTemplate
+StandaloneTestSupportTemplate <|-- BatchRequestTestSupport
+StandaloneTestSupportTemplate <|-- MessagingRequestTestSupport
+MessagingRequestTestSupport <|-- MessagingReceiveTestSupport
+note bottom of BatchRequestTestSupport : Request unit test for\nNablarch batch applications
+note bottom of MessagingRequestTestSupport : Request unit test of\nreceiving synchronous message
+note bottom of MessagingReceiveTestSupport : Request unit test of\nreceiving asynchronous message
+@enduml

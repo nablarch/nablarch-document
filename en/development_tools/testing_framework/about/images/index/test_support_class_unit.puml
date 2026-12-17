@@ -1,0 +1,18 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+hide members
+hide circle
+title Support Classes for Class Unit Test
+abstract class TestEventDispatcher
+class TestSupport
+class DbAccessTestSupport
+class EntityTestSupport
+TestEventDispatcher <|-- TestSupport
+TestEventDispatcher <|-- DbAccessTestSupport
+TestEventDispatcher <|-- EntityTestSupport
+note bottom of DbAccessTestSupport : Component unit test
+note bottom of EntityTestSupport : Entity unit test
+@enduml
