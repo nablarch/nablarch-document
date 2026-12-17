@@ -1,0 +1,26 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Placement of Test Data for Sending Synchronous Message\n(Excel Format and YAML Format)
+rectangle "Excel format" as E {
+  folder "Base directory\n(sendSyncTestData)" as EB
+  file "RM21AA0101.xlsx" as EF
+  card "message sheet" as ES
+  EB --> EF
+  EF --> ES
+}
+rectangle "YAML format" as Y {
+  folder "Base directory\n(sendSyncTestData)" as YB
+  folder "RM21AA0101/" as YD
+  file "message.yaml" as YF
+  YB --> YD
+  YD --> YF
+}
+legend right
+  One per request ID = Excel: file / YAML: directory
+  Data section = Excel: message sheet / YAML: message.yaml
+  The extension in Excel format depends on
+  the fileExtensions setting (xlsx or xls)
+endlegend
+@enduml

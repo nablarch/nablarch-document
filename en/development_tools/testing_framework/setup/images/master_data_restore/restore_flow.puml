@@ -1,0 +1,19 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Flow of Master Data Restoration (One Test Method)
+start
+:Get the list of watched table names
+from the component configuration file;
+:Execute the test method
+(monitor the SQL log);
+if (Was an SQL statement that changes\na watched table issued?) then (Yes)
+  :Delete all records
+  of the changed table;
+  :Insert all records from the same table
+  in the backup schema;
+else (No)
+  :Do nothing;
+endif
+stop
+@enduml
