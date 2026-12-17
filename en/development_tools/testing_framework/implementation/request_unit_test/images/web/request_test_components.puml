@@ -2,7 +2,7 @@
 !pragma layout smetana
 skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
-title Structure of Request Unit Test (Web Application)
+title Structure of a request unit test (web application)
 file "Test data" as TD
 rectangle "Same JVM" as JVM {
   rectangle "Test class" as TC
@@ -15,9 +15,9 @@ rectangle "Same JVM" as JVM {
 database "Database" as DB
 file "HTML dump" as DUMP
 TD --> SUP
-TC --> SUP : Inject and\ncall execute
-SUP --> NAF : Send a request
-NAF --> ACT : Call
+TC --> SUP : Calls execute on\nthe injected instance
+SUP --> NAF : Sends a request
+NAF --> ACT : Calls
 ACT --> DB
-SV --> DUMP : Output
+SV --> DUMP : Outputs
 @enduml

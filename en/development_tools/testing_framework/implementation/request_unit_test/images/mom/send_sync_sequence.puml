@@ -13,9 +13,9 @@ ACT -> NAF : 3. Use sending synchronous message
 NAF -> NAF : Convert the parameters\ninto a request message
 NAF -> FW : Request message
 FW -> TD : 4. Assert the request message\n(the request message is not PUT to the queue)
-FW -> TD : 5. Generate the response message\n(the response message is not retrieved\n(GET) from the queue)
+FW -> TD : 5. Generate the response message\n(the response message is not retrieved\nfrom the queue by GET)
 FW --> ACT : Return the response message
-note over FW, ACT : The test is completed without using queues
+note over FW, ACT : The test completes without using queues
 legend right
   Green: Test target
 endlegend

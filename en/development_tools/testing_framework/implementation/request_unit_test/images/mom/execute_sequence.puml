@@ -2,7 +2,7 @@
 skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
 skinparam sequenceMessageAlign left
-title Flow of one test shot of message receiving
+title Flow of one test shot for message receiving
 participant "Support class\n(MessagingRequestTestSupport,\nMessagingReceiveTestSupport)" as SUP
 participant "Test data" as TD
 queue "Receive queue" as Q

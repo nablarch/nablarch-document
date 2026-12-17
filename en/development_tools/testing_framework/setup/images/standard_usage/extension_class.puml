@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
 hide members
 hide circle
-title Instance Creation and Injection by the Extension Class
+title Instance creation and injection by the Extension class
 class TestSupport
 class CustomTestSupport
 class TestEventDispatcherExtension
@@ -15,8 +15,8 @@ class "Test class" as TC
 TestSupport <|-- CustomTestSupport
 TestEventDispatcherExtension <|-- TestSupportExtension
 TestSupportExtension <|-- CustomTestSupportExtension
-CustomTestSupportExtension ..> CustomTestSupport : creates with\ncreateSupport()
-CustomTestSupport --> TC : injected\ninto a field
+CustomTestSupportExtension ..> CustomTestSupport : Creates with\ncreateSupport()
+CustomTestSupport --> TC : Injected\ninto a field
 note bottom of CustomTestSupport : Custom support class\ncreated by the user
 note bottom of CustomTestSupportExtension : Custom Extension class\ncreated by the user
 @enduml

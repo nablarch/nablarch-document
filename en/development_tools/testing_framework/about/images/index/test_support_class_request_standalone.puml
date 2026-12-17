@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
 hide members
 hide circle
-title Support Classes for Request Unit Test\n(Nablarch Batch Application and Messaging)
+title Support classes for request unit tests\n(Nablarch batch application and messaging)
 abstract class TestEventDispatcher
 abstract class StandaloneTestSupportTemplate
 class BatchRequestTestSupport

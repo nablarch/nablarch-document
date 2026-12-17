@@ -2,7 +2,7 @@
 !pragma layout smetana
 skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
-title Architecture of the Testing Framework
+title Architecture of the testing framework
 rectangle "Test class" as TC
 rectangle "Testing framework\n(support classes)" as FW
 file "Test data\n(Excel / YAML)" as TD
@@ -10,7 +10,7 @@ database "Database" as DB
 rectangle "Nablarch Application Framework\n(handler queue)" as NAF
 rectangle "Class under test" as TG
 file "Component configuration file\n(for testing; imports the\nproduction one)" as CONF
-TC -right-> FW : Injects and uses\nsupport classes
+TC -right-> FW : Uses the injected\nsupport classes
 FW -down-> TD : Reads preparation data\nand expected values
 FW -down-> DB : Inserts preparation data and\ncompares results with\nexpected values
 TC -down-> TG : Calls directly\n(class unit test)

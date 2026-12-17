@@ -2,7 +2,7 @@
 !pragma layout smetana
 skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
-title Placement of Test Data for Sending Synchronous Message\n(Excel Format and YAML Format)
+title Placement of test data for sending synchronous message (Excel format and YAML format)
 rectangle "Excel format" as E {
   folder "Base directory\n(sendSyncTestData)" as EB
   file "RM21AA0101.xlsx" as EF

@@ -1,7 +1,7 @@
 @startuml
 skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
-title Flow of Master Data Restoration (One Test Method)
+title Flow of master data restoration (per test method)
 start
 :Get the list of watched table names
 from the component configuration file;

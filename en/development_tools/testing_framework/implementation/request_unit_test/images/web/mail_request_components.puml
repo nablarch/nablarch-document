@@ -12,10 +12,10 @@ rectangle "Scope checked in the request unit test" as SCOPE {
 }
 rectangle "Email send batch" as BATCH
 card "Sending email" as MAIL
-APP --> API : Call
-API --> T1 : Store
-API --> T2 : Store
-API --> T3 : Store
+APP --> API : Calls
+API --> T1 : Stores
+API --> T2 : Stores
+API --> T3 : Stores
 T1 ..> BATCH
-BATCH --> MAIL : Perform
+BATCH --> MAIL : Performs
 @enduml

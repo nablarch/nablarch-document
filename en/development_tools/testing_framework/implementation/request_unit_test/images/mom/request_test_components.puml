@@ -2,7 +2,7 @@
 !pragma layout smetana
 skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
-title Structure of Request Unit Test (Messaging with MOM, Message Receiving)
+title Structure of a request unit test (messaging with MOM, message receiving)
 file "Test data" as TD
 rectangle "Test class" as TC
 rectangle "Support class\n(MessagingRequestTestSupport;\nfor receiving asynchronous message,\nits subclass MessagingReceiveTestSupport)" as SUP
@@ -14,12 +14,12 @@ rectangle "MQSupport" as MQS
 database "Database" as DB
 queue "Queue" as Q
 TD --> SUP
-TC --> SUP : Inject and\ncall execute
-SUP --> MAIN : Start
-MAIN --> NAF : Start
-NAF --> APP : Execute
-SUP --> DATS : Insert preparation data\nand check results\n(database)
-SUP --> MQS : Build the request message and\nthe expected value of the\nresponse message from test data
-SUP --> Q : Put the request message and\ntake out the response message
+TC --> SUP : Calls execute on\nthe injected instance
+SUP --> MAIN : Starts
+MAIN --> NAF : Starts
+NAF --> APP : Executes
+SUP --> DATS : Inserts preparation data\nand checks results\n(database)
+SUP --> MQS : Builds the request message and\nthe expected value of the\nresponse message from the test data
+SUP --> Q : Puts the request message and\ntakes out the response message
 DATS --> DB
 @enduml

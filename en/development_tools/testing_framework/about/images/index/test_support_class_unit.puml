@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
 hide members
 hide circle
-title Support Classes for Class Unit Test
+title Support classes for class unit tests
 abstract class TestEventDispatcher
 class TestSupport
 class DbAccessTestSupport

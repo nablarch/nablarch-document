@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
 hide members
 hide circle
-title Support Classes for Request Unit Test\n(Web Application and RESTful Web Service)
+title Support classes for request unit tests\n(web application and RESTful web service)
 abstract class TestEventDispatcher
 class HttpRequestTestSupport
 abstract class AbstractHttpRequestTestTemplate

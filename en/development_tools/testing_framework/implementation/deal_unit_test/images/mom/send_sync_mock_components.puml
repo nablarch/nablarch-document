@@ -6,21 +6,21 @@ title Process flow of sending synchronous message\n(production and subfunction u
 rectangle "Subfunction unit test\n(does not connect to queues)" as T {
   rectangle "Screen\n(web application)" as TW
   rectangle "Nablarch Application Framework" as TN
-  rectangle "Mockup class\n(registered with the same\ncomponent name as for production)" as TM
+  rectangle "Mockup class\n(registered under the same\ncomponent name as in production)" as TM
   file "Test data\n(response message)" as TD
   TW --> TN
   TN --> TM : Sending synchronous\nmessage
-  TM --> TD : Read the response\nmessage
+  TM --> TD : Reads the response\nmessage
 }
 rectangle "Production" as P {
   rectangle "Screen\n(web application)" as PW
   rectangle "Nablarch Application Framework" as PN
-  rectangle "Messaging provider\nfor production" as PP
+  rectangle "Production\nmessaging provider" as PP
   queue "Send queue" as PSQ
   queue "Receive queue" as PRQ
   PW --> PN
   PN --> PP : Sending synchronous\nmessage
-  PP --> PSQ : PUT the request\nmessage
-  PRQ --> PP : GET the response\nmessage
+  PP --> PSQ : Puts the request\nmessage
+  PRQ --> PP : Gets the response\nmessage
 }
 @enduml
