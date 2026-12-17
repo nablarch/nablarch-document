@@ -10,7 +10,7 @@ Request Unit Test (HTTP Messaging)
 Function overview
 --------------------------------------------------
 
-A request unit test of HTTP messaging is performed within the same framework as a request unit test of messaging with MOM. This page describes only the differences from messaging with MOM.
+A request unit test of HTTP messaging uses the same mechanism as a request unit test of messaging with MOM. This page describes only the differences from messaging with MOM.
 
 A request unit test of HTTP receive message is performed in the same way as receiving synchronous message in :ref:`Request Unit Test (Messaging with MOM) <request_unit_test_mom>`. A request unit test of HTTP send message is performed in the same way as sending synchronous message on the same page.
 
@@ -21,9 +21,9 @@ How to use
 
 Use the procedure in :ref:`Request Unit Test (Messaging with MOM) <request_unit_test_mom>` as is. There is no procedure specific to HTTP messaging.
 
-Map the terms
+Substitute the terms
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-For HTTP messaging, map the terms used in the description of sending synchronous message in :ref:`Request Unit Test (Messaging with MOM) <request_unit_test_mom>` as follows.
+For HTTP messaging, read the terms used in the description of sending synchronous message in :ref:`Request Unit Test (Messaging with MOM) <request_unit_test_mom>` as follows.
 
 .. list-table::
   :class: white-space-normal

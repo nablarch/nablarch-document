@@ -10,27 +10,27 @@ Request Unit Test (Messaging with MOM)
 Function overview
 --------------------------------------------------
 
-Request unit tests of messaging with MOM are divided into three types depending on the test target: receiving synchronous message and receiving asynchronous message on the side that receives messages, and sending synchronous message on the side that sends messages. Hereinafter, receiving synchronous message and receiving asynchronous message are collectively referred to as message receiving. In all cases, tests can be performed with almost no test code by using the support classes and test data provided by the testing framework. Since sending asynchronous message is a Nablarch batch application, its request unit test is performed according to :ref:`Request Unit Test (Nablarch Batch Application) <request_unit_test_batch>`.
+Request unit tests of messaging with MOM are divided into three types depending on the test target: receiving synchronous message and receiving asynchronous message on the side that receives messages, and sending synchronous message on the side that sends messages. In the rest of this page, receiving synchronous message and receiving asynchronous message are collectively called message receiving. In all cases, tests can be performed with almost no test code by using the support classes and test data provided by the testing framework. Since sending asynchronous message is a Nablarch batch application, its request unit test is performed according to :ref:`Request Unit Test (Nablarch Batch Application) <request_unit_test_batch>`.
 
 A request unit test of message receiving simulates the behavior when one request message is received.
 
-Create the test class by injecting ``MessagingRequestTestSupport`` for receiving synchronous message, or its subclass ``MessagingReceiveTestSupport`` for receiving asynchronous message. This support class reads the test data and executes the test shots one by one. Nablarch Application Framework is started through the main class for testing, ``MainForRequestTesting``, and the application to be tested is executed. ``DbAccessTestSupport`` inserts the preparation data into the database and checks the results. ``MQSupport`` builds the request message to put in the queue and the expected value of the response message from the test data, and the support class itself puts the message in the queue and takes out the response message.
+Create a test class into which ``MessagingRequestTestSupport`` is injected for receiving synchronous message, or into which its subclass ``MessagingReceiveTestSupport`` is injected for receiving asynchronous message. This support class reads the test data and executes the test shots one by one. Nablarch Application Framework is started through the main class for testing, ``MainForRequestTesting``, and the application to be tested is executed. ``DbAccessTestSupport`` inserts the preparation data into the database and checks the results. From the test data, ``MQSupport`` builds the request message to put in the queue and the expected value of the response message. The support class itself puts the request message in the queue and takes out the response message.
 
 .. image:: images/mom/request_test_components.png
   :scale: 100
 
-For receiving asynchronous message, the Action class that receives messages is provided as part of Nablarch (:ref:`Action used in MOM messaging <mom_messaging-action>`). Therefore, the request unit test uses that Action class to check the following three deliverables.
+For receiving asynchronous message, the Action class that receives messages is provided as part of Nablarch (see :ref:`Action used in MOM messaging <mom_messaging-action>`). Therefore, the request unit test uses that Action class to check the following three deliverables.
 
 * The format definition file that defines the message layout
 * The Form class used to register messages in the database
 * The INSERT statement for registering messages in the database
 
 .. tip::
-  Since the Action class is provided by Nablarch, there is no need to perform condition coverage tests or boundary value tests on the Action class, unlike other tests.
+  Since the Action class is provided by Nablarch, condition coverage tests and boundary value tests on the Action class are not needed, unlike other tests.
 
-A request unit test of sending synchronous message simulates the behavior when one request message is sent to a queue and the result is received synchronously. The test is performed for each request ID assigned to that processing. Hereinafter, the message that the Action sends to the queue is called the request message, and the message that the Action receives from the queue is called the response message.
+A request unit test of sending synchronous message simulates the behavior when one request message is sent to a queue and the result is received synchronously. The test is performed for each request ID assigned to that processing. In the rest of this page, the message that the Action sends to the queue is called the request message, and the message that the Action receives from the queue is called the response message.
 
-When a Nablarch batch application uses sending synchronous message, create the test class by injecting :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>`. This support class reads the test data and executes the test shots one by one. Nablarch Application Framework is started through the main class for testing, ``MainForRequestTesting``, and the application to be tested uses sending synchronous message with ``MessageSender``. The request message generated by ``MessageSender`` is received by ``RequestTestingMessagingProvider``, which asserts it against the expected value of the request message written in the test data, and then generates and returns the response message written in the test data. ``MessageSender`` parses it and passes it to the Action.
+When a Nablarch batch application uses sending synchronous message, create a test class into which :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>` is injected. This support class reads the test data and executes the test shots one by one. Nablarch Application Framework is started through the main class for testing, ``MainForRequestTesting``, and the application to be tested uses sending synchronous message with ``MessageSender``. The request message generated by ``MessageSender`` is received by ``RequestTestingMessagingProvider``, which asserts it against the expected value of the request message written in the test data, and then generates and returns the response message written in the test data. ``MessageSender`` parses it and passes it to the Action.
 
 .. _request_unit_test_mom-request_id:
 
@@ -43,14 +43,14 @@ The flow of performing a request unit test of sending synchronous message is sho
   :scale: 100
 
 1. The testing framework starts Nablarch Application Framework.
-2. Nablarch Application Framework reads the parameters that are input to the Action (requests for screens; files or the database for batches), and starts the Action.
+2. Nablarch Application Framework reads the parameters that are input to the Action (for screens, the request; for batches, files or the database), and starts the Action.
 3. The Action uses sending synchronous message of Nablarch Application Framework. Nablarch Application Framework converts the parameters received from the Action into a request message.
 4. The testing framework asserts the request message based on the test data. The request message is not PUT to the queue.
 5. The testing framework generates the response message based on the test data and returns it to the Action. The response message is not retrieved (GET) from the queue.
 
 In this way, the test of sending synchronous message is completed without using queues. Therefore, the test can be performed without installing special middleware or configuring the environment.
 
-Tests of sending synchronous message can be written with test data alone for the following two reasons. First, the testing framework provides a test data format for sending synchronous message. Message layouts usually have fixed field lengths, which makes them difficult to write as test data as is. Following this format allows the data to be written according to the format definitions in the external interface design document. Second, the testing framework automatically asserts the request message and returns the response message. There is no need to write test code for sending synchronous message.
+Tests of sending synchronous message can be written with test data alone for the following two reasons. First, the testing framework provides a test data format for sending synchronous message. Message layouts usually have fixed field lengths, which makes them difficult to write directly as test data. Following this format allows the data to be written according to the format definitions in the external interface design document. Second, the testing framework automatically asserts the request message and returns the response message. There is no need to write test code for sending synchronous message.
 
 The main classes and resources covered on this page are shown below.
 
@@ -64,9 +64,9 @@ The main classes and resources covered on this page are shown below.
     - Creation unit
   * - Request unit test class
     - Implements the test logic.
-    - Create one per class to be tested (Action).
+    - Create one per class under test (Action).
   * - Test data
-    - Describes the preparation data to be stored in tables, expected values, request messages, response messages, and so on.
+    - Contains the preparation data to be stored in tables, expected values, request messages, response messages, and so on.
     - Create one per test class.
   * - ``MessagingRequestTestSupport``
     - Provides the test preparation functions and various assertions required for request unit tests of receiving synchronous message.
@@ -92,11 +92,11 @@ Create a test class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Create the test class for receiving synchronous message so that it meets the following conditions.
 
-* The package is the same as the Action class to be tested.
+* The package is the same as that of the Action class under test.
 * The class name is ``<Action class name>RequestTest``.
-* Set :java:extdoc:`MessagingRequestTest <nablarch.test.junit5.extension.messaging.MessagingRequestTest>` on the test class and declare a field of type :java:extdoc:`MessagingRequestTestSupport <nablarch.test.core.messaging.MessagingRequestTestSupport>`.
+* Annotate the test class with :java:extdoc:`MessagingRequestTest <nablarch.test.junit5.extension.messaging.MessagingRequestTest>` and declare a field of type :java:extdoc:`MessagingRequestTestSupport <nablarch.test.core.messaging.MessagingRequestTestSupport>`.
 
-If the Action class to be tested is ``nablarch.sample.ss21AA.RM21AA001Action``, the test class is as follows.
+If the Action class under test is ``nablarch.sample.ss21AA.RM21AA001Action``, the test class is as follows.
 
 .. code-block:: java
 
@@ -116,7 +116,7 @@ Create the test class for receiving asynchronous message so that it meets the fo
 
 * The package is the package of the function to be tested.
 * The class name is ``<request ID of the message>RequestTest``.
-* Set :java:extdoc:`MessagingReceiveTest <nablarch.test.junit5.extension.messaging.MessagingReceiveTest>` on the test class and declare a field of type :java:extdoc:`MessagingReceiveTestSupport <nablarch.test.core.messaging.MessagingReceiveTestSupport>`.
+* Annotate the test class with :java:extdoc:`MessagingReceiveTest <nablarch.test.junit5.extension.messaging.MessagingReceiveTest>` and declare a field of type :java:extdoc:`MessagingReceiveTestSupport <nablarch.test.core.messaging.MessagingReceiveTestSupport>`.
 
 If the package of the function to be tested is ``nablarch.sample.ss21AA`` and the request ID of the message is ``RM21AA100``, the test class is as follows.
 
@@ -165,11 +165,11 @@ The test method for sending synchronous message is written in the same way as th
 
 Create test data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Common to all three types of tests, follow :ref:`How to Write Test Data <testdata_notation>` for the location and notation of test data. For the format of request messages and response messages and the handling of the framework control header, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
+For all three types of tests, follow :ref:`How to Write Test Data <testdata_notation>` for the location and notation of test data. For the format of request messages and response messages and the handling of the framework control header, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
 
 In tests of message receiving, write the test shots to execute according to :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`. Consolidate the preparation data common to the entire test class according to :ref:`Consolidate common preparation data <testdata_notation-setupdb>`.
 
-The test data for sending synchronous message is also written in a data section in the data container of the test class. Associate the expected value of the request message and the response message to be returned with a test shot by writing their group IDs in ``expectedMessage`` and ``responseMessage`` of the test shot list (:ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`).
+The test data for sending synchronous message is also written in a data section in the data container of the test class. Associate the expected value of the request message and the response message to be returned with a test shot by writing their group IDs in ``expectedMessage`` and ``responseMessage`` of the test shot list (see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`).
 
 .. tip::
   Padding and binary data are handled in the same way as in the test data of fixed-length files. See :ref:`Write file data <testdata_notation-file_data>`.
@@ -180,7 +180,7 @@ Run the test
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Run the test in the same way as a normal JUnit test.
 
-In tests of message receiving, the support class reads the test data and executes the written test shots in order. Each test shot proceeds with the flow of preparing input data, starting the main class, and checking the output results. In the preparation of input data, the request message created from the test data is PUT to the receive queue. Use ``MainForRequestTesting`` for testing as the main class. This class initializes the system repository from the component configuration file for testing, and restores the original repository after the test target is executed.
+In tests of message receiving, the support class reads the test data and executes the written test shots in order. Each test shot proceeds with the flow of preparing input data, starting the main class, and checking the output results. In the preparation of input data, the request message created from the test data is PUT to the receive queue. The main class used is ``MainForRequestTesting``, the main class for testing. This class initializes the system repository from the component configuration file for testing, and restores the original repository after the test target is executed.
 
 .. image:: images/mom/execute_sequence.png
   :scale: 100
@@ -193,11 +193,11 @@ Check the test results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 In tests of receiving synchronous message, the testing framework performs the following result checks.
 
-* Check of the response message contents (required)
-* Check of the database update contents
-* Check of the log output contents
+* Response message contents (required)
+* Database update contents
+* Log output contents
 
-If the test target also uses sending synchronous message, the check of the request message described later is also performed.
+If the test target also uses sending synchronous message, the check of the request message described below is also performed.
 
 In the check of the response message contents, if the framework control header is used with data other than structured data, the status code is also compared with ``expectedStatusCode`` of the test shot list. The result checks of the database and logs are skipped if no expected values are written in the test shot list.
 
@@ -205,5 +205,5 @@ In receiving asynchronous message, there is no response message, so the check of
 
 In tests of sending synchronous message, if the expected values of the request message are defined, the testing framework performs the following checks. The checks are performed all at once after the Action is executed, not every time a request message is sent.
 
-* Check of the request message contents
-* Check of the number of request messages sent
+* Request message contents
+* Number of request messages sent

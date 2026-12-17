@@ -12,9 +12,9 @@ Function overview
 
 A request unit test of a RESTful web service is performed by sending a request to the built-in server started by the testing framework and verifying the returned response.
 
-Like the :ref:`Request Unit Test (Web Application) <request_unit_test_web>`, a request unit test of a RESTful web service is performed using the built-in server. It requires more modules than the other processing architectures. Add the modules and complete the component configuration in advance, according to :ref:`Request Unit Test Settings (RESTful Web Service) <request_unit_test_setting_rest>`.
+Like the :ref:`Request Unit Test (Web Application) <request_unit_test_web>`, a request unit test of a RESTful web service is performed using the built-in server. This type of test requires more modules than tests of the other processing architectures. Add the modules and complete the component configuration in advance, according to :ref:`Request Unit Test Settings (RESTful Web Service) <request_unit_test_setting_rest>`.
 
-Create the test class by injecting ``RestTestSupport`` or ``SimpleRestTestSupport``. ``SimpleRestTestSupport`` holds the built-in server, and ``RestTestSupport`` inherits from it and additionally holds the database-related functions (``DbAccessTestSupport``). A request sent by a test method is received by Nablarch Application Framework, which runs as a web application on the built-in server and calls the Action to be tested. The results of the Action referencing and updating tables are compared with the expected values written in the test data.
+Create a test class into which ``RestTestSupport`` or ``SimpleRestTestSupport`` is injected. ``SimpleRestTestSupport`` holds the built-in server, and ``RestTestSupport`` inherits from it and additionally holds the database-related functions (``DbAccessTestSupport``). A request sent by a test method is received by Nablarch Application Framework, which runs as a web application on the built-in server and calls the Action to be tested. The results of the Action's table references and updates are compared with the expected values written in the test data.
 
 .. image:: images/rest/request_test_components.png
   :scale: 100
@@ -31,12 +31,12 @@ The main classes and resources covered on this page are shown below.
     - Creation unit
   * - Request unit test class
     - Implements the test logic.
-    - Create one per class to be tested (Action).
+    - Create one per class under test (Action).
   * - Test data
-    - Describes the preparation data to be stored in tables, expected values, HTTP parameters, and so on.
+    - Contains the preparation data to be stored in tables, expected values, HTTP parameters, and so on.
     - Create one per test class, as needed.
-  * - Class to be tested (Action)
-    - The class to be tested. Includes each class that implements the business logic from the Action onward.
+  * - Class under test (Action)
+    - The class under test. This includes the Action and the subsequent classes that implement the business logic.
     - Create one class per subfunction.
   * - ``RestTestSupport`` and ``SimpleRestTestSupport``
     - Provide functions such as starting the built-in server and asserting status codes, which are required for request unit tests. Injected into the test class. ``RestTestSupport`` is a class that adds database-related functions to ``SimpleRestTestSupport``.
@@ -56,7 +56,7 @@ Inject one of the following support classes provided by the testing framework in
 
 .. tip::
 
-  When using ``RestTestSupport``, the ``testDataParser`` component must be prepared (``dbInfo`` is set as its property). For how to configure it, see :ref:`Request Unit Test Settings (RESTful Web Service) <request_unit_test_setting_rest>`. If no dependency on the database is required, the component definitions can be simplified by using ``SimpleRestTestSupport``.
+  When using ``RestTestSupport``, the ``testDataParser`` component must be prepared (``dbInfo`` is set as its property). For how to configure it, see :ref:`Request Unit Test Settings (RESTful Web Service) <request_unit_test_setting_rest>`. If the tests do not need to depend on the database, the component definitions can be simplified by using ``SimpleRestTestSupport``.
 
 The overall structure of the test class is shown below. The details of each step are described in the following sections.
 
@@ -75,7 +75,7 @@ The overall structure of the test class is shown below. The details of each step
   import static org.hamcrest.MatcherAssert.assertThat;
   import static org.hamcrest.Matchers.hasSize;
 
-  @RestTest  //Set the composed annotation on the test class
+  @RestTest  //Annotate the test class with the composed annotation
   class SampleTest {
       RestTestSupport support;  //RestTestSupport is injected
 
@@ -110,7 +110,7 @@ The other overloads of ``assertTableEquals`` are delegated.
 
 .. tip::
 
-  The database-related functions are delegated for the convenience of application programmers. However, for testing RESTful web services, rather than tests that check table contents with the delegated ``assertTableEquals`` and similar methods, tests that query the APIs published as services and check the data held by the system without depending on the database are recommended.
+  The database-related functions are delegated for the convenience of application programmers. However, for testing RESTful web services, we recommend tests that query the APIs published as services and check the data held by the system without depending on the database, rather than tests that check table contents with the delegated ``assertTableEquals`` and similar methods.
 
 Create a test method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,7 +126,7 @@ Annotate the test method with ``@Test``, and build the request to send to the te
 
 Pass the request URI to be tested as the argument. These methods generate a ``RestMockHttpRequest`` instance based on the received request URI, set the HTTP method corresponding to the method name, and return it. To set data other than the URI, such as request parameters, set it on the returned instance.
 
-Set the request body with the ``setBody`` method. Any object can be passed as the argument. If ``setBody`` is called when the Content-Type header is not set, ``application/json`` is set. If the Content-Type is ``application/json``, the passed object, including a string, is converted to JSON. If a string is passed, it becomes a quoted and escaped JSON string, and the string itself does not become the body as is. To use an already built JSON string as the body as is, set a Content-Type other than ``application/json`` (such as ``text/plain``).
+Set the request body with the ``setBody`` method. Any object can be passed as the argument. If the Content-Type header is not set when ``setBody`` is called, it is set to ``application/json``. If the Content-Type is ``application/json``, the passed object is converted to JSON, even if it is a string. A string becomes a quoted and escaped JSON string; the string itself does not become the body as is. To use an already built JSON string as the body as is, set a Content-Type other than ``application/json`` (such as ``text/plain``).
 
 To create a ``RestMockHttpRequest`` instance with an HTTP method other than these, use the following method. Pass the HTTP method as the first argument and the request URI to be tested as the second argument.
 
@@ -136,7 +136,7 @@ To create a ``RestMockHttpRequest`` instance with an HTTP method other than thes
 
 .. tip::
 
-  ``RestMockHttpRequest`` overrides methods to return its own instance, so that parameters and other values can be set with a fluent interface. For details of the available methods, see the :java:extdoc:`Javadoc <nablarch.fw.web.RestMockHttpRequest>`.
+  ``RestMockHttpRequest`` overrides its methods to return the instance itself, so that parameters and other values can be set with a fluent interface. For details of the available methods, see the :java:extdoc:`Javadoc <nablarch.fw.web.RestMockHttpRequest>`.
 
   An example of building a request is shown below.
 
@@ -153,7 +153,7 @@ Follow :ref:`How to Write Test Data <testdata_notation>` for the location and no
 * Preparation data common to the entire test class (see :ref:`Consolidate common preparation data <testdata_notation-setupdb>`)
 * Preparation data for each test method (make the data section name the same as the test method name; see :ref:`Correspondence between test classes and test data <testdata_notation-file_structure>`)
 
-Test data other than these two can also be written, but in that case, the processing to get the values must be implemented in the test class according to :ref:`Write LIST_MAP data <testdata_notation-list_map>`. To reduce the amount of this implementation, ``RestTestSupport`` provides the following methods.
+Test data other than these two can also be written, but in that case, you must follow :ref:`Write LIST_MAP data <testdata_notation-list_map>` and implement the code that gets the values in the test class. To reduce the amount of this implementation, ``RestTestSupport`` provides the following methods.
 
 .. code-block:: java
 
@@ -163,7 +163,7 @@ Test data other than these two can also be written, but in that case, the proces
 
 .. tip::
 
-  In processing architectures other than RESTful web services, one set of test data is required per test class. In request unit tests of RESTful web services, however, no error occurs even if test data does not exist, and only the data insertion into the database is skipped.
+  In processing architectures other than RESTful web services, one set of test data is required per test class. In request unit tests of RESTful web services, however, no error occurs if the test data does not exist; inserting data into the database is simply skipped.
 
 Run the test
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -207,7 +207,7 @@ When verifying the response body, you may want to prepare the expected body as a
 
   String readTextResource(Class<?> testClass, String fileName)
 
-Specify the ``Class`` object of the test class itself (``getClass()``) as the first argument. This method reads the file with the name specified in the second argument from the resources in the directory with the same name as the specified class, and converts it to ``String``. The files are placed as follows.
+Specify the ``Class`` object of the test class itself (``getClass()``) as the first argument. This method reads the file named by the second argument from the resources in the directory named after the specified class, and converts it to ``String``. The files are placed as follows.
 
 .. list-table::
   :class: white-space-normal

@@ -10,11 +10,11 @@ Request Unit Test (Nablarch Batch Application)
 Function overview
 --------------------------------------------------
 
-A request unit test of a Nablarch batch application simulates the behavior when the batch is started from the command line. Tests of sending asynchronous message are also performed with the method on this page, as tests of a Nablarch batch application.
+A request unit test of a Nablarch batch application simulates the behavior when the batch is started from the command line. Sending asynchronous message, as a Nablarch batch application, is also tested as described on this page.
 
 The testing framework starts the batch to be tested from a main class for testing. Write only the code that starts the test in the test class, and write the test shots to execute, preparation data, input files, and expected values in the test data.
 
-Create the test class by injecting ``BatchRequestTestSupport``. This support class reads the test data and executes the test shots one by one. Nablarch Application Framework is started through the main class for testing, ``MainForRequestTesting``, and the application to be tested is executed. Preparation data insertion and test result checks are performed by ``DbAccessTestSupport`` for tables and by ``FileSupport`` for files.
+Create a test class into which ``BatchRequestTestSupport`` is injected. This support class reads the test data and executes the test shots one by one. Nablarch Application Framework is started through the main class for testing, ``MainForRequestTesting``, and the application to be tested is executed. Preparation data insertion and test result checks are performed by ``DbAccessTestSupport`` for tables and by ``FileSupport`` for files.
 
 .. image:: images/batch/request_test_components.png
   :scale: 100
@@ -23,16 +23,16 @@ Create the test class by injecting ``BatchRequestTestSupport``. This support cla
 
   ``FileSupport`` is provided as a class separate from ``BatchRequestTestSupport`` because file operations are also required in tests other than those of Nablarch batch applications, such as file download tests.
 
-Sending asynchronous message is a Nablarch batch application that gets the data to be sent from a table holding the data of the messages to be sent (hereinafter referred to as the temporary table) and sends the messages. The Action class that performs this processing is provided as part of Nablarch (:ref:`Send message with asynchronous response (Sending asynchronous message) <mom_system_messaging-async_message_send>`). Therefore, the request unit test uses that Action class to check the following deliverables.
+Sending asynchronous message is a Nablarch batch application that gets the data to be sent from a table holding the data of the messages to be sent (hereinafter referred to as the temporary table) and sends the messages. The Action class that performs this processing is provided as part of Nablarch (see :ref:`Send message with asynchronous response (Sending asynchronous message) <mom_system_messaging-async_message_send>`). Therefore, the request unit test uses that Action class to check the following deliverables.
 
 * The format definition file that defines the message layout
 * The following three types of SQL statements
 
-  * SELECT statement to get data whose status is unsent from the temporary table
-  * UPDATE statement to update the status of the corresponding data to processed after the message is sent
-  * UPDATE statement to update the status of the corresponding data to send failure when sending the message fails
+  * SELECT statement to get data whose status is "unsent" from the temporary table
+  * UPDATE statement to update the status of the corresponding data to "processed" after the message is sent
+  * UPDATE statement to update the status of the corresponding data to "send failure" when sending the message fails
 
-For sending asynchronous message, condition coverage tests and boundary value tests on the Action class, as performed for other processing, are not performed.
+Unlike other processing, sending asynchronous message does not undergo condition coverage tests or boundary value tests on the Action class.
 
 The main classes and resources covered on this page are shown below.
 
@@ -46,9 +46,9 @@ The main classes and resources covered on this page are shown below.
     - Creation unit
   * - Request unit test class
     - Implements the test logic.
-    - Create one per class to be tested (Action).
+    - Create one per class under test (Action).
   * - Test data
-    - Describes the preparation data to be stored in tables, expected values, input files, and so on.
+    - Contains the preparation data to be stored in tables, expected values, input files, and so on.
     - Create one per test class.
   * - ``BatchRequestTestSupport``
     - Provides the test preparation functions and various assertions required for request unit tests of Nablarch batch applications.
@@ -63,11 +63,11 @@ Create a test class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Create the test class so that it meets the following conditions.
 
-* The package is the same as the Action class to be tested.
+* The package is the same as that of the Action class under test.
 * The class name is ``<Action class name>RequestTest``.
-* Set :java:extdoc:`BatchRequestTest <nablarch.test.junit5.extension.batch.BatchRequestTest>` on the test class and declare a field of type :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>`.
+* Annotate the test class with :java:extdoc:`BatchRequestTest <nablarch.test.junit5.extension.batch.BatchRequestTest>` and declare a field of type :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>`.
 
-If the Action class to be tested is ``nablarch.sample.ss21AA.RM21AA001Action``, the test class is as follows.
+If the Action class under test is ``nablarch.sample.ss21AA.RM21AA001Action``, the test class is as follows.
 
 .. code-block:: java
 
@@ -83,11 +83,11 @@ If the Action class to be tested is ``nablarch.sample.ss21AA.RM21AA001Action``, 
       // Omitted
   }
 
-Create the test class for sending asynchronous message so that it meets the following conditions. Since the Action class to be tested is provided by Nablarch, only the way the package and class name are determined differs.
+Create the test class for sending asynchronous message so that it meets the following conditions. Since the Action class under test is provided by Nablarch, only the way the package and class name are determined differs.
 
 * The package is the package of the function to be tested.
 * The class name is ``<request ID of the message>RequestTest``.
-* Set :java:extdoc:`BatchRequestTest <nablarch.test.junit5.extension.batch.BatchRequestTest>` on the test class and declare a field of type :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>`.
+* Annotate the test class with :java:extdoc:`BatchRequestTest <nablarch.test.junit5.extension.batch.BatchRequestTest>` and declare a field of type :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>`.
 
 If the package of the function to be tested is ``nablarch.sample.ss21AA`` and the request ID of the message is ``RM11AC0301``, the test class is as follows.
 
@@ -114,7 +114,7 @@ However, consider writing multiple test shots together in one test method in eit
 * When the test shots are closely related and splitting the data section would reduce readability (for example, test shots for format checks of input files)
 * When the test data is small and writing it in one data section does not affect readability or maintainability
 
-In the test method, call ``execute`` of the support class. Pass the name of the data section to read as the argument. The common preparation data (:ref:`setUpDb data section <testdata_notation-setupdb>`) is inserted once for each call to ``execute``, but if ``true`` is passed as the second argument, it is re-inserted for each test shot.
+In the test method, call the support class's ``execute`` method. Pass the name of the data section to read as the argument. The common preparation data (:ref:`setUpDb data section <testdata_notation-setupdb>`) is inserted once for each call to ``execute``, but if ``true`` is passed as the second argument, it is re-inserted for each test shot.
 
 .. code-block:: java
 
@@ -143,9 +143,9 @@ In sending asynchronous message, there is no response message, so there is no ne
 * ``responseMessage`` of the test shot list
 * Data blocks of the response message (``RESPONSE_HEADER_MESSAGES`` and ``RESPONSE_BODY_MESSAGES``)
 
-In normal-case tests, check that the message is sent as expected and that the status of the corresponding data in the temporary table is updated to processed. The Action class for sending asynchronous message requires the request ID of the message as a startup parameter. Therefore, add a ``messageRequestId`` column to the test shot list and write the request ID of the message as its value. For the mechanism by which custom columns added to the test shot list are passed as command line options, see :ref:`Specify command line arguments <testdata_notation-command_line>`. Associate the expected value of the request message to be sent by writing its group ID in ``expectedMessage`` of the test shot list.
+In normal-case tests, check that the message is sent as expected and that the status of the corresponding data in the temporary table is updated to "processed". The Action class for sending asynchronous message requires the request ID of the message as a startup parameter. Therefore, add a ``messageRequestId`` column to the test shot list and write the request ID of the message as its value. For the mechanism by which custom columns added to the test shot list are passed as command line options, see :ref:`Specify command line arguments <testdata_notation-command_line>`. Associate the expected value of the request message to be sent by writing its group ID in ``expectedMessage`` of the test shot list.
 
-In abnormal-case tests, check the UPDATE statement that updates the status of the corresponding data to send failure when sending the message fails. Add an ``errorCase`` column to the test shot list and write ``true`` as its value. Since no message is sent in abnormal cases, there is no need to write the expected value of the request message. In ``expectedStatusCode``, write the exit code for abnormal termination.
+In abnormal-case tests, check the UPDATE statement that updates the status of the corresponding data to "send failure" when sending the message fails. Add an ``errorCase`` column to the test shot list and write ``true`` as its value. Since no message is sent in abnormal cases, there is no need to write the expected value of the request message. In ``expectedStatusCode``, write the exit code for abnormal termination.
 
 .. important::
 
@@ -178,7 +178,7 @@ Run the test in the same way as a normal JUnit test. When the test runs, the tes
 2. Starting the main class
 3. Checking the output results
 
-Use ``MainForRequestTesting`` for testing as the main class. This class initializes the system repository from the component configuration file for testing, and restores the original repository after the test target is executed. This main class is used regardless of the handler configuration of the test target. If the handler configuration of the test target includes the Loop Control Handler in Request Thread, that handler must also be replaced with the handler for testing (:ref:`Request Unit Test Settings (Nablarch Batch Application) <request_unit_test_setting_batch>`).
+The main class used is ``MainForRequestTesting``, the main class for testing. This class initializes the system repository from the component configuration file for testing, and restores the original repository after the test target is executed. This main class is used regardless of the handler configuration of the test target. If the handler configuration of the test target includes the Loop Control Handler in Request Thread, that handler must also be replaced with the handler for testing (see :ref:`Request Unit Test Settings (Nablarch Batch Application) <request_unit_test_setting_batch>`).
 
 .. image:: images/batch/execute_sequence.png
   :scale: 100
@@ -187,11 +187,11 @@ Check the test results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 For each test shot, the status code is checked. ``expectedStatusCode`` of the test shot list is compared with the exit code of the batch. ``expectedStatusCode`` is a required column. Define the column and always write the expected exit code. If the value is left empty, it does not match the exit code and the test fails.
 
-In addition, the following checks are performed. None of them are performed if the corresponding column of the test shot list is blank.
+In addition, the following checks are performed. Each of these checks is skipped if the corresponding column of the test shot list is blank.
 
-* Check of the database update contents. The expected values of the group ID written in ``expectedTable`` of the test shot list are compared with the state of the table.
-* Check of the output file contents. The expected values of the group ID written in ``expectedFile`` of the test shot list are compared with the contents of the output file.
-* Check of the request message contents. The expected values of the group ID written in ``expectedMessage`` of the test shot list are compared with the sent message. However, in a test where the application uses sending synchronous message, ``expectedMessage`` and ``responseMessage`` cannot be left blank. If a message is sent while they are blank, the test fails.
-* Check of the log output contents. The expected values of the group ID written in ``expectedLog`` of the test shot list are compared with the output log.
+* Database update contents. The expected values identified by the group ID written in ``expectedTable`` of the test shot list are compared with the state of the table.
+* Output file contents. The expected values identified by the group ID written in ``expectedFile`` of the test shot list are compared with the contents of the output file.
+* Request message contents. The expected values identified by the group ID written in ``expectedMessage`` of the test shot list are compared with the sent message. However, in a test where the application uses sending synchronous message, ``expectedMessage`` and ``responseMessage`` cannot be left blank. If a message is sent while they are blank, the test fails.
+* Log output contents. The expected values identified by the group ID written in ``expectedLog`` of the test shot list are compared with the output log.
 
 For how to write each column, see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`. For how to write the data blocks of expected values, see :ref:`How to Write Test Data <testdata_notation>`.

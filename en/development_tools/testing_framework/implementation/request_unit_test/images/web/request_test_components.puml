@@ -9,7 +9,7 @@ rectangle "Same JVM" as JVM {
   rectangle "BasicHttpRequestTestTemplate" as SUP
   rectangle "Built-in server" as SV {
     rectangle "Nablarch Application Framework" as NAF
-    rectangle "Class to be tested (Action)" as ACT
+    rectangle "Class under test (Action)" as ACT
   }
 }
 database "Database" as DB
