@@ -1,0 +1,17 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Overall Flow of the Request Unit Data Creation Tool
+rectangle "Run the request unit test" as RUN
+file "HTML dump" as DUMP
+rectangle "Request Unit Data Creation Tool" as TOOL
+rectangle "Browser\n(enter values on the screen and submit)" as BROWSER
+file "Excel file" as XLS
+file "Test data of the request unit test" as TD
+RUN --> DUMP : Generate
+DUMP --> TOOL : Right-click to start
+TOOL --> BROWSER : Open the HTML dump
+BROWSER --> XLS : Download
+XLS --> TD : Copy
+@enduml

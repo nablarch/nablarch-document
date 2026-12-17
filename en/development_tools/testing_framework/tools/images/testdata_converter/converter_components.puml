@@ -1,0 +1,20 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+left to right direction
+title Structure of the Test Data Conversion Tool
+file "Excel format" as X
+file "YAML format" as Y
+rectangle "Intermediate model\n(holds only the meaning\ndefined by the testing\nframework specification)" as M
+X --> M : Read
+M --> X : Write
+Y --> M : Read
+M --> Y : Write
+note bottom of M
+  Structure: Held in the parsed state
+  Values: Held unconverted
+  Intentional information: Held without loss
+  Meaningless information: Not held
+end note
+@enduml
