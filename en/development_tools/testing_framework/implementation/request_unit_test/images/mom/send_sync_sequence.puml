@@ -1,0 +1,22 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+skinparam sequenceMessageAlign left
+title Flow of a request unit test of sending synchronous message
+participant "Testing\nframework" as FW
+participant "Test data" as TD
+participant "Nablarch Application\nFramework" as NAF
+participant "Action" as ACT #LightGreen
+FW -> NAF : 1. Start
+NAF -> ACT : 2. Read the input parameters\nand start
+ACT -> NAF : 3. Use sending synchronous message
+NAF -> NAF : Convert the parameters\ninto a request message
+NAF -> FW : Request message
+FW -> TD : 4. Assert the request message\n(the request message is not PUT to the queue)
+FW -> TD : 5. Generate the response message\n(the response message is not retrieved\n(GET) from the queue)
+FW --> ACT : Return the response message
+note over FW, ACT : The test is completed without using queues
+legend right
+  Green: Test target
+endlegend
+@enduml

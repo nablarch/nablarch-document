@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Structure of Request Unit Test (Web Application)
+file "Test data" as TD
+rectangle "Same JVM" as JVM {
+  rectangle "Test class" as TC
+  rectangle "BasicHttpRequestTestTemplate" as SUP
+  rectangle "Built-in server" as SV {
+    rectangle "Nablarch Application Framework" as NAF
+    rectangle "Class to be tested (Action)" as ACT
+  }
+}
+database "Database" as DB
+file "HTML dump" as DUMP
+TD --> SUP
+TC --> SUP : Inject and\ncall execute
+SUP --> NAF : Send a request
+NAF --> ACT : Call
+ACT --> DB
+SV --> DUMP : Output
+@enduml

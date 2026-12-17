@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Structure of Request Unit Test (Nablarch Batch Application)
+file "Test data" as TD
+rectangle "Test class" as TC
+rectangle "BatchRequestTestSupport" as SUP
+rectangle "Main class for testing\n(MainForRequestTesting)" as MAIN
+rectangle "Nablarch Application Framework" as NAF
+rectangle "Batch to be tested" as APP
+rectangle "DbAccessTestSupport" as DATS
+rectangle "FileSupport" as FS
+database "Table" as DB
+file "File" as FILE
+TD --> SUP
+TC --> SUP : Inject and\ncall execute
+SUP --> MAIN : Start
+MAIN --> NAF : Start
+NAF --> APP : Execute
+SUP --> DATS : Insert preparation data\nand check results\n(tables)
+SUP --> FS : Insert preparation data\nand check results\n(files)
+DATS --> DB
+FS --> FILE
+@enduml

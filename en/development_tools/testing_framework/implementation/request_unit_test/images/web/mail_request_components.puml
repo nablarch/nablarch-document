@@ -1,0 +1,21 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Scope of checking email send requests
+rectangle "Scope checked in the request unit test" as SCOPE {
+  rectangle "Business application" as APP
+  rectangle "API for email send requests" as API
+  database "Email send request table" as T1
+  database "Email send recipient table" as T2
+  database "Email attachment file table" as T3
+}
+rectangle "Email send batch" as BATCH
+card "Sending email" as MAIL
+APP --> API : Call
+API --> T1 : Store
+API --> T2 : Store
+API --> T3 : Store
+T1 ..> BATCH
+BATCH --> MAIL : Perform
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Structure of Request Unit Test (RESTful Web Service)
+rectangle "Test class" as TC
+rectangle "SimpleRestTestSupport" as SRTS
+rectangle "RestTestSupport" as RTS
+rectangle "DbAccessTestSupport" as DATS
+rectangle "Built-in server" as SV {
+  rectangle "Nablarch Application Framework" as NAF
+  rectangle "Action to be tested" as ACT
+}
+database "Table" as DB
+file "Test data\n(expected values)" as TD
+TC --> NAF : Send a request
+NAF --> ACT : Call
+ACT --> DB : Reference and update
+DB --> TD : Compare
+RTS --> SRTS : Inherit
+RTS --> DATS : Hold
+SRTS --> SV : Hold
+note left of TC : Inject RestTestSupport\nor SimpleRestTestSupport
+@enduml
