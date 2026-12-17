@@ -10,9 +10,9 @@ Entity Unit Test (Form Class and Entity Class)
 Function overview
 --------------------------------------------------
 
-The entity unit test is a class unit test that targets Form classes and Entity classes. Because the testing framework generates the input values, executes validation, and checks the results, you can run tests that cover character types and string lengths just by describing the conditions for each property in the test data.
+The entity unit test is a class unit test that targets Form classes and Entity classes. Because the testing framework generates the input values, executes validation, and checks the results, you can run tests that cover character types and string lengths just by writing the conditions for each property in the test data.
 
-Create the test class by injecting :java:extdoc:`EntityTestSupport <nablarch.test.core.db.EntityTestSupport>`. Describe the input values, the expected validation messages, and the expected values in the test data, and in the test class, write only test code that calls the methods of the support class. Validation is executed and its results are checked inside the called method.
+Create a test class into which :java:extdoc:`EntityTestSupport <nablarch.test.core.db.EntityTestSupport>` is injected. Write the input values, the expected validation messages, and the expected values in the test data, and in the test class, write only test code that calls the methods of the support class. Validation is executed and its results are checked inside the called method.
 
 The main classes and resources covered on this page are shown below.
 
@@ -26,11 +26,11 @@ The main classes and resources covered on this page are shown below.
     - Creation unit
   * - Test class
     - Specifies a data section and calls the methods of the support class.
-    - Create one per class to be tested.
+    - Create one per class under test.
   * - Test data
-    - Describes the input values, the expected validation messages, and the expected values.
-    - Create one data section per target to be checked.
-  * - Class to be tested
+    - Contains the input values, the expected validation messages, and the expected values.
+    - Create one data section per target.
+  * - Class under test
     - The Form class or Entity class that is tested.
     - \-
   * - ``EntityTestSupport``
@@ -41,15 +41,15 @@ The main classes and resources covered on this page are shown below.
 
   For the responsibilities of Form and Entity, see the responsibility assignment for each processing architecture (:ref:`Responsibility assignment of the web application <application_design>`, :ref:`Responsibility assignment of the Nablarch batch application <nablarch_batch-application_design>`).
 
-The targets checked in the entity unit test are divided into the following six. The targets to be tested and the methods to be used depend on the validation function used by the class to be tested.
+The entity unit test checks the following six targets. Which targets are tested, and which methods are used, depend on the validation function that the class under test uses.
 
 .. list-table::
   :class: white-space-normal
   :header-rows: 1
   :widths: 35,35,30
 
-  * - Target to be checked
-    - Method to be used
+  * - What is checked
+    - Method used
     - Applicable validation function
   * - Single item validation of character type and string length
     - ``testValidateCharsetAndLength``
@@ -72,24 +72,24 @@ The targets checked in the entity unit test are divided into the following six. 
 
 .. important::
 
-  Which validation function is used is determined by the setting of ``validationTestStrategy`` (:ref:`Entity Unit Test Settings <entity_unit_test_setting>`). Calling ``testBeanValidation`` or ``testValidateAndConvert`` when it does not correspond to the configured function throws ``UnsupportedOperationException``. ``testConstructorAndGetter`` does not perform this check, and uses the default constructor if there is no constructor that takes a ``Map`` as an argument. Therefore, no exception is thrown even if it is called for a class configured for Bean Validation.
+  Which validation function is used is determined by the setting of ``validationTestStrategy`` (:ref:`Entity Unit Test Settings <entity_unit_test_setting>`). Calling ``testBeanValidation`` or ``testValidateAndConvert`` when it does not match the configured validation function throws ``UnsupportedOperationException``. ``testConstructorAndGetter`` does not perform this check, and uses the default constructor if there is no constructor that takes a ``Map`` as an argument. Therefore, it throws no exception even when it is called for a class while Bean Validation is configured.
 
 How to use
 --------------------------------------------------
 
-The entity unit test proceeds as follows: create a test class and test data, and then run the test with JUnit. Before running the test, configure the default values of the expected message IDs and the class that generates input values according to :ref:`Entity Unit Test Settings <entity_unit_test_setting>`.
+The entity unit test proceeds as follows: create a test class and test data, and then run the test with JUnit. Before running the test, configure the class that generates input values and the default values of the expected message IDs according to :ref:`Entity Unit Test Settings <entity_unit_test_setting>`.
 
 Create a test class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Create the test class so that it satisfies the following conditions.
 
-* The package is the same as that of the class to be tested.
-* The class name is ``<class name to be tested>Test``.
-* Set :java:extdoc:`EntityTest <nablarch.test.junit5.extension.db.EntityTest>` on the test class, and declare a field of type :java:extdoc:`EntityTestSupport <nablarch.test.core.db.EntityTestSupport>`.
+* The package is the same as that of the class under test.
+* The class name is ``<name of the class under test>Test``.
+* Annotate the test class with :java:extdoc:`EntityTest <nablarch.test.junit5.extension.db.EntityTest>`, and declare a field of type :java:extdoc:`EntityTestSupport <nablarch.test.core.db.EntityTestSupport>`.
 
 .. code-block:: java
 
-  package com.example.web.form;   // Same package as the class to be tested
+  package com.example.web.form;   // Same package as the class under test
 
   import nablarch.test.core.db.EntityTestSupport;
   import nablarch.test.junit5.extension.db.EntityTest;
@@ -100,49 +100,49 @@ Create the test class so that it satisfies the following conditions.
 
       EntityTestSupport support;
 
-      /** Class to be tested. */
+      /** Class under test. */
       static final Class<?> TARGET_CLASS = UserRegistrationForm.class;
 
-      // Test methods are described later
+      // Test methods are described below
   }
 
 Create a test method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-For each target to be checked, the columns to prepare in the test data and the support class method to call are shown below. In the test method, write only code that calls the support class method with the data section name and the ID of the data block. The three targets common to both validation functions are shown first, followed by the three specific to each function.
+For each target, the columns to prepare in the test data and the support class method to call are shown below. In the test method, write only code that calls the support class method with the data section name and the ID of the data block. The three targets common to both validation functions are shown first, followed by the three specific to each function.
 
 Test character types and string length
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Most single item validations relate to the character types and string length of the input. For example, a property that has a maximum string length of 50 characters, is required, and allows only full-width katakana needs the following test shots.
 
-* Enter 50 full-width katakana characters, and validation succeeds
+* 50 full-width katakana characters: validation succeeds
 
   Checks the maximum string length and the character type.
 
-* Enter 51 full-width katakana characters, and validation fails
+* 51 full-width katakana characters: validation fails
 
   Checks the maximum string length.
 
-* Enter 1 full-width katakana character, and validation succeeds
+* 1 full-width katakana character: validation succeeds
 
   Checks the minimum string length and the character type.
 
-* Enter an empty string, and validation fails
+* An empty string: validation fails
 
-  Checks the required input.
+  Checks that input is required.
 
-* Enter a character type that is not allowed, and validation fails
+* A character type that is not allowed: validation fails
 
   Checks the character type. A test shot is needed for each character type that is not allowed, such as half-width katakana, half-width alphabetic characters, full-width hiragana, and kanji.
 
 As shown above, the number of test shots per property becomes large.
 
-With this test method, all the required test shots are executed automatically just by describing the conditions of a property in one row. Test data becomes easy to create, and because the conditions are listed in a table, they are also easy to review and maintain.
+With this approach, all the required test shots are run automatically just by writing the conditions of a property in one row. Test data becomes easy to create, and because the conditions are listed in a table, they are also easy to review and maintain.
 
 .. important::
 
-  This test method cannot be used for a Form that holds another Form as a property. In this case, implement the validation test individually. A Form that holds another Form as a property is a parent Form that accesses the property in the format ``<parent Form>.<child Form>.<property name of child Form>``.
+  This approach cannot be used for a Form that holds another Form as a property. In this case, implement the validation test individually. A Form that holds another Form as a property is a parent Form whose properties are accessed in the format ``<parent Form>.<child Form>.<property name of child Form>``.
 
-Describe the test data as a ``LIST_MAP`` data block, with one row per property. The columns to be used are shown below.
+Write the test data as a ``LIST_MAP`` data block, with one row per property. The columns to be used are shown below.
 
 .. list-table::
   :class: white-space-normal
@@ -150,13 +150,13 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per property. 
   :widths: 30,45,25
 
   * - Column name
-    - Contents
+    - Description
     - Applicable validation function
   * - ``propertyName``
-    - The property name to be tested.
+    - The name of the property under test.
     - Both
   * - ``allowEmpty``
-    - Whether the property allows no input.
+    - Whether the property may be left empty.
     - Both
   * - ``min``
     - The minimum string length allowed as an input value (optional).
@@ -174,10 +174,10 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per property. 
     - The message expected when the character type is invalid.
     - Both
   * - Character type columns
-    - Whether the character type is allowed. Use the name of the character type as is for the column name.
+    - Whether the character type is allowed. Use the name of the character type itself as the column name.
     - Both
   * - ``group``
-    - Group of Bean Validation (optional). Specify the class to be used as the group by FQCN. To specify an inner class, separate it with ``$``.
+    - Bean Validation group (optional). Specify the group class by its FQCN. For an inner class, use ``$`` as the separator.
     - Bean Validation
   * - ``interpolateKey_``\ *n*
     - Key name of the pad characters (*n* is a sequential number starting from 1. Optional).
@@ -195,19 +195,19 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per property. 
 For the character type column names, specify the names of the character types that the class configured in ``characterGenerator`` can generate. The character types that can be specified when :java:extdoc:`BasicJapaneseCharacterGenerator <nablarch.test.core.util.generator.BasicJapaneseCharacterGenerator>` is configured are shown below.
 
 * Half-width alphabetic characters (半角英字)
-* Half-width numbers (半角数字)
+* Half-width digits (半角数字)
 * Half-width symbols (半角記号)
-* Half-width kana (半角カナ)
-* Full-width alphabets (全角英字)
-* Full-width numbers (全角数字)
-* Full-width Hiragana (全角ひらがな)
-* Full-width Katakana (全角カタカナ)
-* Full-width Kanji (全角漢字)
-* Full-width symbols and others (全角記号その他)
-* Chinese characters (中国語)
+* Half-width katakana (半角カナ)
+* Full-width alphabetic characters (全角英字)
+* Full-width digits (全角数字)
+* Full-width hiragana (全角ひらがな)
+* Full-width katakana (全角カタカナ)
+* Full-width kanji (全角漢字)
+* Full-width symbols and other characters (全角記号その他)
+* Chinese (中国語)
 * Surrogate pairs (サロゲートペア)
 * Line breaks (改行)
-* External characters (外字)
+* User-defined characters (外字)
 
 In the columns that specify whether something is allowed (``allowEmpty`` and the character type columns), set the following values.
 
@@ -228,7 +228,7 @@ In the columns that specify whether something is allowed (``allowEmpty`` and the
 
 In the columns that specify a message, enter the message expected when a validation error occurs. The format depends on the validation function as follows.
 
-* For Bean Validation, enter the message as is. Parts of the message enclosed in ``{}`` are regarded as the pad characters described in :ref:`Use pad characters <message-format-spec>`. If the whole message is enclosed in ``{}``, it is regarded as a message ID and is resolved by :ref:`message`.
+* For Bean Validation, enter the message itself. Parts of the message enclosed in ``{}`` are regarded as the pad characters described in :ref:`Use pad characters <message-format-spec>`. If the whole message is enclosed in ``{}``, it is regarded as a message ID and is resolved by :ref:`message`.
 * For Nablarch Validation, enter the message ID.
 
 Examples for Bean Validation are shown below.
@@ -241,13 +241,13 @@ Examples for Bean Validation are shown below.
   * - Example
     - Description
   * - ``Input required.``
-    - Message entered as is (without pad characters)
+    - Message entered directly (without pad characters)
   * - ``Please enter between {min} and {max} characters.``
-    - Message entered as is (with pad characters)
+    - Message entered directly (with pad characters)
   * - ``{nablarch.core.validation.ee.SystemChar.message}``
     - Message entered as a message ID
 
-If ``messageIdWhenInvalidLength`` is omitted, the default value configured in :ref:`Entity Unit Test Settings <entity_unit_test_setting>` is used. Which default value is used is determined by the entries in the ``max`` and ``min`` columns as follows. If ``messageIdWhenEmptyInput`` is omitted, the value of ``emptyInputMessageId`` configured in the same settings is used.
+If ``messageIdWhenEmptyInput`` is omitted, the value of ``emptyInputMessageId`` configured in :ref:`Entity Unit Test Settings <entity_unit_test_setting>` is used. If ``messageIdWhenInvalidLength`` is omitted, a default value configured in the same settings is used. Which default value is used depends on the entries in the ``max`` and ``min`` columns, as follows.
 
 .. list-table::
   :class: white-space-normal
@@ -265,7 +265,7 @@ If ``messageIdWhenInvalidLength`` is omitted, the default value configured in :r
   * - Set
     - Set
     - ``max`` > ``min``
-    - ``maxAndMinMessageId`` when exceeded, ``underLimitMessageId`` when insufficient
+    - ``maxAndMinMessageId`` when too long, ``underLimitMessageId`` when too short
   * - Set
     - Set
     - ``max`` = ``min``
@@ -275,7 +275,7 @@ If ``messageIdWhenInvalidLength`` is omitted, the default value configured in :r
     - (N/A)
     - ``minMessageId`` (Bean Validation only. ``max`` cannot be omitted in Nablarch Validation)
 
-When the following method of the support class is invoked, tests are executed for each row of the test data from the perspectives in the table below.
+When the following method of the support class is called, the checks in the table below are run for each row of the test data.
 
 .. code-block:: java
 
@@ -286,7 +286,7 @@ When the following method of the support class is invoked, tests are executed fo
   :header-rows: 1
   :widths: 20,40,40
 
-  * - Perspective
+  * - Check
     - Input value
     - Condition under which the test is not executed
   * - Character type
@@ -308,7 +308,7 @@ When the following method of the support class is invoked, tests are executed fo
     - A string of length ``max`` plus 1
     - When ``max`` is omitted
 
-The character type test checks that no validation error occurs for character types set to ``o``, and that the ``messageIdWhenNotApplicable`` message occurs for character types set to ``x``. The no input test checks that no validation error occurs if ``allowEmpty`` is ``o``, and that the ``messageIdWhenEmptyInput`` message occurs if it is ``x``. Input values for perspectives other than character type consist of the character types set to ``o``. Therefore, if there is a row with no character type set to ``o``, an error occurs when the test is run.
+The character type test checks that no validation error occurs for character types set to ``o``, and that the ``messageIdWhenNotApplicable`` message is reported for character types set to ``x``. The no input test checks that no validation error occurs if ``allowEmpty`` is ``o``, and that the ``messageIdWhenEmptyInput`` message is reported if it is ``x``. Input values for checks other than character type consist of the character types set to ``o``. Therefore, if there is a row with no character type set to ``o``, an error occurs when the test is run.
 
 .. tip::
 
@@ -328,9 +328,9 @@ An example of the test method is shown below.
 
 Test other single item validations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-The character type and string length test can cover most single item validations, but some, such as the format of date items and the range of numeric items, cannot be covered by it. Test such single item validations by describing pairs of an input value and an expected message for each property. As described above, this test method also cannot be used for a Form that holds another Form as a property.
+The character type and string length test can cover most single item validations, but some, such as the format of date items and the range of numeric items, cannot be covered by it. Test such single item validations by writing pairs of an input value and an expected message for each property. As described above, this approach also cannot be used for a Form that holds another Form as a property.
 
-Describe the test data as a ``LIST_MAP`` data block, with one row per test shot. The columns to be used are shown below.
+Write the test data as a ``LIST_MAP`` data block, with one row per test shot. The columns to be used are shown below.
 
 .. list-table::
   :class: white-space-normal
@@ -338,10 +338,10 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per test shot.
   :widths: 30,45,25
 
   * - Column name
-    - Contents
+    - Description
     - Applicable validation function
   * - ``propertyName``
-    - The property name to be tested.
+    - The name of the property under test.
     - Both
   * - ``case``
     - A brief description of the test shot.
@@ -350,10 +350,10 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per test shot.
     - The input value. To specify multiple values for one property, add columns such as ``input2``, ``input3``, and so on.
     - Both
   * - ``messageId``
-    - The message expected to occur when single item validation is executed with the input value. Leave it blank if no validation error is expected.
+    - The message expected to be reported when single item validation is run on the input value. Leave it blank if no validation error is expected.
     - Both
   * - ``group``
-    - Group of Bean Validation (optional). The specification method is the same as for the character type and string length test.
+    - Bean Validation group (optional). Specify it in the same way as for the character type and string length test.
     - Bean Validation
   * - ``interpolateKey_``\ *n*
     - Key name of the pad characters (*n* is a sequential number starting from 1. Optional).
@@ -364,7 +364,7 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per test shot.
 
 ``propertyName``, ``input1``, and ``messageId`` are required columns. The message format is the same as for the character type and string length test. Input values can be created efficiently by using the special notation in :ref:`Write special values such as null, empty strings, and line breaks <testdata_notation-special_notation>`.
 
-Invoke the following method of the support class.
+Call the following method of the support class.
 
 .. code-block:: java
 
@@ -382,9 +382,9 @@ Invoke the following method of the support class.
 
 Test setters and getters
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Check that the value set by the setter can be obtained as expected by the getter. The targets are all properties defined in the class to be tested. However, the property types that can be tested with this method are restricted as described later, and properties of types that fall under the restriction must be tested individually.
+Check that the value set by the setter can be obtained as expected by the getter. The targets are all properties defined in the class under test. However, the property types that ``testSetterAndGetter`` can test are restricted as described below, and properties of any other type must be tested individually.
 
-Describe the test data as a ``LIST_MAP`` data block, with one row per property. The columns to be used are shown below.
+Write the test data as a ``LIST_MAP`` data block, with one row per property. The columns to be used are shown below.
 
 .. list-table::
   :class: white-space-normal
@@ -392,7 +392,7 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per property. 
   :widths: 20,80
 
   * - Column name
-    - Contents
+    - Description
   * - ``name``
     - The property name.
   * - ``set``
@@ -400,7 +400,7 @@ Describe the test data as a ``LIST_MAP`` data block, with one row per property. 
   * - ``get``
     - The expected value obtained from the getter. Rows where this is blank are not checked.
 
-Invoke the following method of the support class. The method creates an instance of the class to be tested, sets the value of ``set`` with the setter, and then checks that the value obtained from the getter is equal to the value of ``get``.
+Call the following method of the support class. The method creates an instance of the class under test, sets the value of ``set`` with the setter, and then checks that the value obtained from the getter is equal to the value of ``get``.
 
 .. code-block:: java
 
@@ -429,7 +429,7 @@ Invoke the following method of the support class. The method creates an instance
   * java.util.Date and arrays of java.util.Date (write them in the test data in ``yyyy-MM-dd`` format or ``yyyy-MM-dd HH:mm:ss`` format)
   * Classes that have a ``valueOf(String)`` method, and arrays of them (for example, Integer, Long, java.sql.Date, java.sql.Timestamp)
 
-  For properties of other types, test them by explicitly calling the setter and getter in the test class. Describe the test data in a data block with a different ID, and obtain it with ``getParamMap`` (``getListParamMap`` if there are multiple properties to be tested). In the following example, the property ``users`` of type ``List<String>`` is tested individually.
+  For properties of other types, test them by explicitly calling the setter and getter in the test class. Write the test data in a data block with a different ID, and get it with ``getParamMap`` (``getListParamMap`` if there are multiple properties under test). In the following example, the property ``users`` of type ``List<String>`` is tested individually.
 
   .. code-block:: java
 
@@ -438,10 +438,10 @@ Invoke the following method of the support class. The method creates an instance
     void testSetterAndGetter() {
         String sheetName = "testSetterAndGetter";
 
-        // Properties that can be tested in common
+        // Properties supported by testSetterAndGetter
         support.testSetterAndGetter(TARGET_CLASS, sheetName, "setterAndGetter");
 
-        // Properties that cannot be tested in common
+        // Properties not supported by testSetterAndGetter
         Map<String, String[]> data = support.getParamMap(sheetName, "setterAndGetterOther");
         UserRegistrationForm form = new UserRegistrationForm();
         form.setUsers(Arrays.asList(data.get("set")));
@@ -456,7 +456,7 @@ Test correlation validation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The test shown here is for when :ref:`bean_validation` is used. Create separate tests for validations that cannot be tested by the single item validation tests, such as correlation validation specified with :java:extdoc:`@AssertTrue <jakarta.validation.constraints.AssertTrue>`.
 
-In the test data, describe the test shot list (``testShots``) and the input parameters (``params``). The required columns and the correspondence between the two follow :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`. For an example, see the entity validation example in :ref:`Write the test shot list (testShots) <testdata_examples-test_shots>`. In the correlation validation test, the following columns can be used in addition to the required columns.
+In the test data, write the test shot list (``testShots``) and the input parameters (``params``). For the required columns and how the two correspond, follow :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`. For an example, see the entity validation example in :ref:`Write the test shot list (testShots) <testdata_examples-test_shots>`. In the correlation validation test, the following columns can be used in addition to the required columns.
 
 .. list-table::
   :class: white-space-normal
@@ -464,11 +464,11 @@ In the test data, describe the test shot list (``testShots``) and the input para
   :widths: 35,65
 
   * - Column name
-    - Contents
+    - Description
   * - ``description``
     - A brief description of the test shot.
   * - ``group``
-    - Group of Bean Validation (optional). The specification method is the same as for the character type and string length test.
+    - Bean Validation group (optional). Specify it in the same way as for the character type and string length test.
   * - ``interpolateKey``\ *n*\ ``_``\ *k*
     - Key name of the pad characters (*n* corresponds to *n* of ``expectedMessageId``\ *n*, and *k* is a sequential number starting from 1. Optional).
   * - ``interpolateValue``\ *n*\ ``_``\ *k*
@@ -501,7 +501,7 @@ In the test shot list, enter only the names of the properties where a validation
 
     sampleForm.userTelArray[0].telNoArea
 
-Invoke the following method of the support class. Since the ID of the test shot list is fixed to ``testShots``, the ID is not specified as an argument.
+Call the following method of the support class. Since the ID of the test shot list is fixed to ``testShots``, the ID is not specified as an argument.
 
 .. code-block:: java
 
@@ -520,18 +520,18 @@ Test validation methods
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The test shown here is for when :ref:`nablarch_validation` is used. The single item validation tests check whether the annotations added to the setters are correct, but do not execute the validation methods implemented in the Entity (static methods annotated with ``@ValidateFor``). If you implement your own validation method, create a separate test.
 
-In the test data, describe the test shot list (``testShots``) and the input parameters (``params``). The required columns and the correspondence between the two follow :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`, and a ``description`` column that contains a brief description of the test shot can be added. For an example, see the entity validation example in :ref:`Write the test shot list (testShots) <testdata_examples-test_shots>`. Input values can be created efficiently by using the special notation in :ref:`Write special values such as null, empty strings, and line breaks <testdata_notation-special_notation>`.
+In the test data, write the test shot list (``testShots``) and the input parameters (``params``). For the required columns and how the two correspond, follow :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`. A ``description`` column that contains a brief description of the test shot can also be added. For an example, see the entity validation example in :ref:`Write the test shot list (testShots) <testdata_examples-test_shots>`. Input values can be created efficiently by using the special notation in :ref:`Write special values such as null, empty strings, and line breaks <testdata_notation-special_notation>`.
 
-Create test shots from the following two perspectives.
+Create test shots for the following two checks.
 
-1. Check that the properties to be validated are specified correctly. For every property, prepare an input value that causes a single item validation error, and enter as expected values the property names of the properties to be validated and the message IDs for single item validation errors of those properties. If the specification is correct, only the properties to be validated cause validation errors.
+1. Check that the properties to be validated are specified correctly. Give every property an input value that causes a single item validation error. As the expected values, enter the names of the properties to be validated and the message ID of each one's single item validation error. If the specification is correct, only the properties to be validated cause validation errors.
 2. Check behaviors other than the specification of the validation targets, such as correlation validation.
 
 .. tip::
 
   If a property to be validated is mistakenly left out of the validation targets, the expected message is not output, so the message ID check fails. Conversely, if a property that should not be validated is mistakenly included in the validation targets, single item validation fails because the input value is invalid, and an unexpected message is output. In this way, mistakes in the validation targets can be detected.
 
-Invoke the following method of the support class. Pass the value specified in ``@ValidateFor`` to ``validateFor``.
+Call the following method of the support class. Pass the value specified in ``@ValidateFor`` to ``validateFor``.
 
 .. code-block:: java
 
@@ -539,7 +539,7 @@ Invoke the following method of the support class. Pass the value specified in ``
 
 .. code-block:: java
 
-  /** Entity class to be tested */
+  /** Entity class under test */
   static final Class<SystemAccountEntity> ENTITY_CLASS = SystemAccountEntity.class;
 
   /** Test of the validation method */
@@ -552,11 +552,11 @@ Invoke the following method of the support class. Pass the value specified in ``
 
 Test the constructor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-The test shown here is for when :ref:`nablarch_validation` is used. An Entity that checks input values with Nablarch Validation implements a constructor that takes ``Map<String, Object>`` as an argument, as described in :ref:`nablarch_validation-execute`. Check that the values specified for this constructor are correctly set to the properties. The targets are all properties defined in the class to be tested.
+The test shown here is for when :ref:`nablarch_validation` is used. An Entity that checks input values with Nablarch Validation implements a constructor that takes ``Map<String, Object>`` as an argument, as described in :ref:`nablarch_validation-execute`. Check that the values passed to this constructor are set correctly on the properties. The targets are all properties defined in the class under test.
 
-The test data is described in the same way as the setter and getter test described above. Describe it as a ``LIST_MAP`` data block with the ``name``, ``set``, and ``get`` columns. The value entered in ``set`` becomes the argument of the constructor, and the value entered in ``get`` becomes the expected value obtained from the getter. The restrictions on the property types that can be tested are also the same as for the setter and getter test.
+The test data is written in the same way as for the setter and getter test described above. Write it as a ``LIST_MAP`` data block with the ``name``, ``set``, and ``get`` columns. The value entered in ``set`` becomes the argument of the constructor, and the value entered in ``get`` becomes the expected value obtained from the getter. The restrictions on the property types that can be tested are also the same as for the setter and getter test.
 
-Invoke the following method of the support class.
+Call the following method of the support class.
 
 .. code-block:: java
 
@@ -574,13 +574,13 @@ Invoke the following method of the support class.
 
 .. important::
 
-  For the same reason described in the setter and getter test, be sure to test constructors with the entity unit test for Entities. There is no need to test them for typical Forms.
+  For the same reason given for the setter and getter test, be sure to test the constructors of Entities with the entity unit test. There is no need to test them for typical Forms.
 
 Create test data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Follow :ref:`How to Write Test Data <testdata_notation>` for the location and notation of test data. For examples, see :ref:`Write test data for character types and string lengths <testdata_examples-charset_and_length>`, :ref:`Write test data for setters and getters <testdata_examples-setter_and_getter>`, and the entity validation example (:ref:`Write the test shot list (testShots) <testdata_examples-test_shots>`).
 
-Use one data section for each target to be checked.
+Use one data section for each target.
 
 Static master data stored in the database, such as message data and code master, is assumed to have been inserted in advance with data managed by the project. Do not create it individually as test data.
 
@@ -590,7 +590,7 @@ Run it in the same way as a normal JUnit test.
 
 Check the test results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The results of validation and the return values of getters are checked inside the invoked support class method. There is no need to write checking code in the test method. However, when individually testing properties that do not fall within the type restrictions in the setter and getter test, check them with JUnit's ``assertEquals`` or similar.
+The results of validation and the return values of getters are checked inside the support class method that you called. There is no need to write checking code in the test method. However, when individually testing properties of unsupported types in the setter and getter test, check them with JUnit's ``assertEquals`` or similar.
 
 If a test fails, the following information is output as a message so that you can identify which test shot failed.
 
@@ -599,12 +599,12 @@ If a test fails, the following information is output as a message so that you ca
   :header-rows: 1
   :widths: 40,60
 
-  * - Target to be checked
+  * - What is checked
     - Information output
   * - Single item validation of character type and string length
-    - The perspective of the test (maximum string length, excessive string length, no input, character type, etc.), the target property name, the expected message, the message that actually occurred, and the input value and its string length
+    - The check that was run (maximum string length, excessive string length, no input, character type, etc.), the target property name, the expected message, the message actually reported, and the input value and its string length
   * - Other single item validation
-    - The target property name, the expected message, the message that actually occurred, and the input value and its string length (the perspective is not output)
+    - The target property name, the expected message, the message actually reported, and the input value and its string length (the check is not output)
   * - Correlation validation, validation method
     - The contents entered in the ``title`` column
   * - Setters and getters, constructor

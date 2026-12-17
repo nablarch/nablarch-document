@@ -19,7 +19,7 @@ If one subfunction is made up of multiple requests, the subfunction unit test ca
 How to use
 --------------------------------------------------
 
-How to create the test class and how to run the test are the same as in :ref:`Request Unit Test (RESTful Web Service) <request_unit_test_rest>`. Test data is described according to :ref:`How to Write Test Data <testdata_notation>`.
+How to create the test class and how to run the test are the same as in :ref:`Request Unit Test (RESTful Web Service) <request_unit_test_rest>`. Write test data according to :ref:`How to Write Test Data <testdata_notation>`.
 
 Create a test method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -57,4 +57,4 @@ In this example, a project is built from the response received by the first ``ge
 
 .. tip::
 
-  When values returned by the server in a response, such as a session ID or CSRF token, are carried over by the same procedure every time, the carry-over processing can be registered in the component configuration file. For the configuration method, see :ref:`Subfunction Unit Test Settings (RESTful Web Service) <deal_unit_test_setting_rest>`.
+  If values that the server returns in a response, such as a session ID or CSRF token, are carried over in the same way every time, you can register this carry-over processing in the component configuration file. For how to configure it, see :ref:`Subfunction Unit Test Settings (RESTful Web Service) <deal_unit_test_setting_rest>`.

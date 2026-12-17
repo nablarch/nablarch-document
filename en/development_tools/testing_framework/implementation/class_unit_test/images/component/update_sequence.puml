@@ -6,12 +6,12 @@ title Procedure of an update test
 participant "Test class" as TC
 participant "Support class\n(DbAccessTestSupport)" as SUP
 participant "Test data" as TD
-participant "Class to be tested" as T
+participant "Class under test" as T
 database "Database" as DB
 TC -> SUP : Register preparation data (setUpDb)
 SUP -> TD : Read preparation data
 SUP -> DB : Register preparation data
-TC -> T : Invoke the method
+TC -> T : Call the method
 T -> DB : Update
 TC -> SUP : Commit the transaction\n(commitTransactions)
 SUP -> DB : Commit

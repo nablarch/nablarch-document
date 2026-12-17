@@ -12,7 +12,7 @@ Function overview
 
 The subfunction unit test of a Nablarch batch application runs the multiple batch processes that make up one subfunction in sequence within one test method, and verifies that the subfunction as a whole is processed as expected.
 
-The testing framework provides a function that starts batches with the same mechanism as the request unit test. By calling this function consecutively within one test method, the test becomes a test per subfunction.
+The testing framework provides a function that starts batches with the same mechanism as the request unit test. Calling this function consecutively within one test method makes the test a test per subfunction.
 
 How to use
 --------------------------------------------------
@@ -23,9 +23,9 @@ Create a test class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Create the test class so that it satisfies the following conditions.
 
-* The package is the package of the subfunction to be tested.
+* The package is the package of the subfunction under test.
 * The class name is ``<subfunction ID>Test``.
-* Set :java:extdoc:`BatchRequestTest <nablarch.test.junit5.extension.batch.BatchRequestTest>` on the test class, and declare a field of type :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>`.
+* Annotate the test class with :java:extdoc:`BatchRequestTest <nablarch.test.junit5.extension.batch.BatchRequestTest>`, and declare a field of type :java:extdoc:`BatchRequestTestSupport <nablarch.test.core.batch.BatchRequestTestSupport>`.
 
 When the subfunction ID is ``B21AC01``, the test class is as follows.
 
@@ -45,7 +45,7 @@ When the subfunction ID is ``B21AC01``, the test class is as follows.
 
 Create a test method
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Run one subfunction within one test method. When ``execute`` is called from the test method, the test shots described in the data section passed as the argument are executed in order from the top. Make the data section name the same as the test method name.
+Run one subfunction within one test method. When ``execute`` is called from the test method, the test shots written in the data section passed as the argument are executed in order from the top. Make the data section name the same as the test method name.
 
 .. code-block:: java
 
@@ -55,7 +55,7 @@ Run one subfunction within one test method. When ``execute`` is called from the 
       support.execute("testSuccess");
   }
 
-When the data is divided into multiple data sections, call ``execute`` once for each data section, passing each name as the argument. Each time ``execute`` is called, the common preparation data (:ref:`setUpDb data section <testdata_notation-setupdb>`) is re-inserted. Do not describe in ``setUpDb`` the tables that pass intermediate results of the subfunction.
+When the data is divided into multiple data sections, call ``execute`` once for each data section, passing each name as the argument. Each time ``execute`` is called, the common preparation data (:ref:`setUpDb data section <testdata_notation-setupdb>`) is re-inserted. Do not write in ``setUpDb`` the tables used to pass intermediate results within the subfunction.
 
 .. code-block:: java
 
@@ -86,15 +86,15 @@ When the data is divided into multiple data sections, call ``execute`` once for 
 
 Create test data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-As a rule, describe one test per data section. Arrange the multiple batch processes that make up one subfunction in order from the top in the test shot list of that data section. For the specifications of the columns that can be described in the test shot list, see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`; for general examples for each processing architecture, see :ref:`Test Data Examples <testdata_examples>`. This section shows only the ways of writing specific to the subfunction unit test.
+As a rule, write one test per data section. Arrange the multiple batch processes that make up one subfunction in order from the top in the test shot list of that data section. For the specifications of the columns that can be written in the test shot list, see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`; for general examples for each processing architecture, see :ref:`Test Data Examples <testdata_examples>`. This section shows only the notation specific to the subfunction unit test.
 
 There are two exceptions to the rule. When there is a large amount of test data, or when one subfunction contains many processes, packing all the test data into one data section makes it hard to read. In this case, one test may be divided into multiple data sections. Conversely, for a very simple test with a small amount of data, multiple tests may be included in one data section.
 
-The three ways of writing below are shown for both Excel format and YAML format.
+The three patterns below are shown in both Excel format and YAML format.
 
 * **Combine into one data section**
 
-  * This is the way of writing according to the rule. A subfunction (subfunction ID ``B21AC01``) consisting of three processes, file input, user deletion, and file output, is described as three test shots in one data section. The test method calls ``execute`` only once, and the data section name is ``testSuccess``, the same as the test method name
+  * This pattern follows the rule. A subfunction (subfunction ID ``B21AC01``) consisting of three processes, file input, user deletion, and file output, is written as three test shots in one data section. The test method calls ``execute`` only once, and the data section name is ``testSuccess``, the same as the test method name
 
 * **Divide into multiple data sections**
 
@@ -102,13 +102,13 @@ The three ways of writing below are shown for both Excel format and YAML format.
 
 * **Include multiple tests in one data section**
 
-  * This is the second exception. Two tests, normal input and the case with zero input records, are described in one data section. Test shot numbers are assigned in the form "test number - order within the subfunction", such as ``1-1``, ``1-2``, ``2-1``, and ``2-2``
+  * This is the second exception. Two tests, normal input and the case with zero input records, are written in one data section. Test shot numbers are assigned in the form "test number - order within the subfunction", such as ``1-1``, ``1-2``, ``2-1``, and ``2-2``
 
-The values written in the ``setUpTable``, ``setUpFile``, ``expectedTable``, and ``expectedFile`` columns are the group IDs of data blocks in the same data section. For ``setUpTable`` and ``expectedTable``, the data of data blocks without a group ID (the default group) is also used in addition to the data of the specified group ID. For ``setUpFile`` and ``expectedFile``, only the data of the specified group ID is used. ``default`` refers only to data blocks without a group ID. For how to describe group IDs, see :ref:`Selecting data by group ID <testdata_notation-group_id>`.
+The values written in the ``setUpTable``, ``setUpFile``, ``expectedTable``, and ``expectedFile`` columns are the group IDs of data blocks in the same data section. For ``setUpTable`` and ``expectedTable``, the data of data blocks without a group ID (the default group) is also used in addition to the data of the specified group ID. For ``setUpFile`` and ``expectedFile``, only the data of the specified group ID is used. ``default`` refers only to data blocks without a group ID. For how to write group IDs, see :ref:`Selecting data by group ID <testdata_notation-group_id>`.
 
-For a test shot with values in ``setUpTable`` or ``setUpFile``, the preparation data is inserted immediately before that test shot is executed. Even when multiple processes that make up a subfunction are arranged in one data section, insertion is performed for each test shot. Since ``SETUP_TABLE`` DELETEs all records in the target table before INSERTing, writing ``setUpTable`` in a test shot in the middle of the subfunction erases the results that previous test shots left in that table. Insert data into the tables that pass intermediate results of the subfunction only in the first test shot of the subfunction.
+For a test shot with values in ``setUpTable`` or ``setUpFile``, the preparation data is inserted immediately before that test shot is executed. Even when multiple processes that make up a subfunction are arranged in one data section, insertion is performed for each test shot. Since ``SETUP_TABLE`` DELETEs all records in the target table before INSERTing, writing ``setUpTable`` in a test shot in the middle of the subfunction erases the results that previous test shots left in that table. Insert data into the tables used to pass intermediate results within the subfunction only in the first test shot of the subfunction.
 
-For a test shot whose ``expectedTable`` or ``expectedFile`` is blank, the table or file is not verified. The expected value columns differ among the three ways of writing shown below because each describes only the targets verified in its process.
+For a test shot whose ``expectedTable`` or ``expectedFile`` is blank, the table or file is not verified. The expected value columns differ among the three patterns shown below because each contains only the targets verified in its process.
 
 For Excel format
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -185,7 +185,7 @@ The sheet name is ``testSuccess``. Because there are many columns, they are show
 
 **Divide into multiple data sections**
 
-Describe the data divided into three sheets. Each sheet has only the preparation data and expected value columns needed for its process. Describe the required columns ``no``, ``description``, ``expectedStatusCode``, ``diConfig``, ``requestPath``, and ``userId`` in every sheet.
+Write the data in three separate sheets. Each sheet has only the preparation data and expected value columns needed for its process. Write the required columns ``no``, ``description``, ``expectedStatusCode``, ``diConfig``, ``requestPath``, and ``userId`` in every sheet.
 
 .. list-table::
   :class: white-space-normal
@@ -357,7 +357,7 @@ For YAML format
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 **Combine into one data section**
 
-Describe the data in ``testSuccess.yaml`` placed in the directory with the same name as the test class. The file name is the same as the data section name. In this example, the data section name is the same as the test method name, so the file is ``testSuccess.yaml``.
+Write the data in ``testSuccess.yaml`` placed in the directory with the same name as the test class. The file name is the same as the data section name. In this example, the data section name is the same as the test method name, so the file is ``testSuccess.yaml``.
 
 .. code-block:: yaml
 

@@ -2,19 +2,19 @@
 skinparam shadowing false
 skinparam defaultFontName "Noto Sans JP"
 skinparam sequenceMessageAlign left
-title Procedure of a reference test
+title Procedure of a query test
 participant "Test class" as TC
 participant "Support class\n(DbAccessTestSupport)" as SUP
 participant "Test data" as TD
-participant "Class to be tested" as T
+participant "Class under test" as T
 database "Database" as DB
 TC -> SUP : Register preparation data (setUpDb)
 SUP -> TD : Read preparation data
 SUP -> DB : Register preparation data
-TC -> T : Invoke the method
+TC -> T : Call the method
 T -> DB : Search
 DB --> T : Search results
-T --> TC : Return the search results\nas the return value
-TC -> SUP : Check that they are the expected values\n(assertSqlResultSetEquals)
+T --> TC : Return the search results
+TC -> SUP : Check that they match the expected values\n(assertSqlResultSetEquals)
 SUP -> TD : Read expected values
 @enduml

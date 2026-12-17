@@ -14,7 +14,7 @@ The subfunction unit test of messaging with MOM is divided into two types depend
 
 For receiving synchronous message, a subfunction is almost always completed by one message. If one request corresponds to one subfunction in this way, there is no need to perform the subfunction unit test. If one subfunction is made up of multiple messages, the subfunction unit test can be performed by running the tests for each request consecutively within one test method. The same applies to receiving asynchronous message.
 
-The subfunction unit test of a web application that uses sending synchronous message uses the mockup class provided by the testing framework. The mockup class replaces the processing that connects to queues by being registered with the same component name as the messaging provider for production. For how to register it, see :ref:`Subfunction Unit Test Settings (Messaging with MOM) <deal_unit_test_setting_mom>`.
+The subfunction unit test of a web application that uses sending synchronous message uses the mockup class provided by the testing framework. The mockup class is registered under the same component name as the production messaging provider, and thereby replaces the processing that connects to queues. For how to register it, see :ref:`Subfunction Unit Test Settings (Messaging with MOM) <deal_unit_test_setting_mom>`.
 
 The normal process flow of a web application that uses sending synchronous message, and the process flow when the subfunction unit test is performed using the mockup class, are shown below.
 
@@ -23,7 +23,7 @@ The normal process flow of a web application that uses sending synchronous messa
 
 The mockup class provides the following three functions.
 
-* **Returns any response message**
+* **Returns response messages of your choice**
 
   * When a screen uses sending synchronous message, returns the response message needed for the subfunction unit test without connecting to the send queue and receive queue
 
@@ -50,9 +50,9 @@ Create a test class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 When targeting an application that receives messages, create the test class so that it satisfies the following conditions.
 
-* The package is the package of the subfunction to be tested.
+* The package is the package of the subfunction under test.
 * The class name is ``<subfunction ID>Test``.
-* For receiving synchronous message, set :java:extdoc:`MessagingRequestTest <nablarch.test.junit5.extension.messaging.MessagingRequestTest>` on the test class and declare a field of type :java:extdoc:`MessagingRequestTestSupport <nablarch.test.core.messaging.MessagingRequestTestSupport>`. For receiving asynchronous message, set :java:extdoc:`MessagingReceiveTest <nablarch.test.junit5.extension.messaging.MessagingReceiveTest>` and declare a field of type :java:extdoc:`MessagingReceiveTestSupport <nablarch.test.core.messaging.MessagingReceiveTestSupport>`.
+* For receiving synchronous message, annotate the test class with :java:extdoc:`MessagingRequestTest <nablarch.test.junit5.extension.messaging.MessagingRequestTest>` and declare a field of type :java:extdoc:`MessagingRequestTestSupport <nablarch.test.core.messaging.MessagingRequestTestSupport>`. For receiving asynchronous message, annotate it with :java:extdoc:`MessagingReceiveTest <nablarch.test.junit5.extension.messaging.MessagingReceiveTest>` and declare a field of type :java:extdoc:`MessagingReceiveTestSupport <nablarch.test.core.messaging.MessagingReceiveTestSupport>`.
 
 For receiving synchronous message with the subfunction ID ``M21AA03``, the test class is as follows.
 
@@ -70,21 +70,21 @@ For receiving synchronous message with the subfunction ID ``M21AA03``, the test 
       // Omitted
   }
 
-Since the mockup class is registered in the component configuration file, it is not described in the test class.
+Since the mockup class is registered in the component configuration file, it is not written in the test class.
 
 Create test data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 When targeting an application that receives messages, the test data is written in the same way as :ref:`Subfunction Unit Test (Nablarch Batch Application) <deal_unit_test_batch>`. For how to write the expected values of request messages and response messages, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
 
-When using the mockup class, define the format and data of the response message. For the request message, define only the format. Prepare test data for each request ID. The data section with the fixed name ``message`` in the data container with the same name as the request ID is read. For example, if the request ID is ``RM21AA0101``, in Excel format, describe it in the ``message`` sheet of ``RM21AA0101.xlsx``. For how to describe messages, see :ref:`Write messaging data <testdata_notation-messaging_data>`; for the configuration of the directory where test data is placed, see :ref:`Configure reading of test data for sending synchronous message and HTTP send message <deal_unit_test_setting_http_messaging-send_sync_test_data>`.
+When using the mockup class, define the format and data of the response message. For the request message, define only the format. Prepare test data for each request ID. The data section with the fixed name ``message`` is read from the data container named after the request ID. For example, if the request ID is ``RM21AA0101``, in Excel format, write it in the ``message`` sheet of ``RM21AA0101.xlsx``. For how to write messages, see :ref:`Write messaging data <testdata_notation-messaging_data>`; for the configuration of the directory where test data is placed, see :ref:`Configure reading of test data for sending synchronous message and HTTP send message <deal_unit_test_setting_http_messaging-send_sync_test_data>`.
 
 The mockup class operates on the assumption that the framework control header of the request message has a field named ``requestId``. For the meaning of the request ID handled here, see :ref:`Request Unit Test (Messaging with MOM) <request_unit_test_mom-request_id>`.
 
 Run the test
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If sending synchronous message is used multiple times for the same request ID within one subfunction, describe that number of response messages in the test data. The mockup class returns the response messages one by one in the order described. The count of how many have been returned is not reset while the application server is running. For an example with two response messages, see :ref:`Place response messages for sending synchronous message <testdata_examples-send_sync_response>`. The first synchronous send returns the first message, and the second synchronous send returns the second message.
+If sending synchronous message is used multiple times for the same request ID within one subfunction, write that many response messages in the test data. The mockup class returns the response messages one by one in the order written. The count of how many have been returned is not reset while the application server is running. For an example with two response messages, see :ref:`Place response messages for sending synchronous message <testdata_examples-send_sync_response>`. The first synchronous send returns the first message, and the second synchronous send returns the second message.
 
-When the timestamp of the test data is updated, the mockup class reloads the test data and resets the next response message to be returned to the first one. When you edit the test data manually and redo the test, you can continue testing without restarting the application server. The same applies when repeating the test with the same data: save the test data again to update the timestamp.
+When the timestamp of the test data is updated, the mockup class reloads the test data and resets the next response message to be returned to the first one. When you edit the test data manually and redo the test, you can continue testing without restarting the application server. This also works when you repeat the test with the same data: save the test data again to update its timestamp.
 
 Check the test results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -110,7 +110,7 @@ An output example in CSV format is shown below.
   "authors","title","publisher"
   "test3","test1","test2"
 
-In both formats, the order of the items is not necessarily the order described in the format definition.
+In both formats, the order of the items is not necessarily the order written in the format definition.
 
 The Map format log is output to the logger named ``MESSAGING_MAP``, and the CSV format log to the logger named ``MESSAGING_CSV``, at DEBUG level. Switch the output destination in the log settings. A configuration example of ``log.properties`` is shown below. Add to the existing values of ``writerNames`` and ``availableLoggersNamesOrder``. Since the order of ``availableLoggersNamesOrder`` is significant, write them before the logger settings that match ``.*`` (see :ref:`log`). In this example, the Map format log is output to the standard output and the application log file, and the CSV format log is output to a dedicated log file.
 
