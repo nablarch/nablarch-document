@@ -11,7 +11,7 @@ How to Write Test Data
 
 Function overview
 --------------------------------------------------
-This page describes the specification of the test data that the testing framework reads. The structure of test data and the rules for interpreting values are common to the Excel format and the YAML format. Where the notation differs between the formats, it is shown separately for the Excel format and the YAML format. For actual examples, see :ref:`Test Data Examples <testdata_examples>`.
+This page describes the specification of the test data that the testing framework reads. The structure of test data and the rules for interpreting values are common to the Excel format and the YAML format. Where the notation differs between the formats, it is shown separately for the Excel format and the YAML format. For examples, see :ref:`Test Data Examples <testdata_examples>`.
 
 .. _testdata_notation-structure:
 
@@ -47,9 +47,9 @@ This section describes the correspondence between test classes and test data, th
 
 Correspondence between test classes and test data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Describing preparation data for the database, comparisons of database search results, and so on in tabular form is more readable and easier to edit than expressing them in Java source code. For this reason, the testing framework describes this data in files separate from the test code (Excel files or YAML files).
+Preparation data for the database, comparisons of database search results, and so on are more readable and easier to edit when written in tabular form than when expressed in Java source code. For this reason, the testing framework adopts an approach in which this data is written in files separate from the test code (Excel files or YAML files).
 
-A data container corresponds one-to-one to a test class. The placement of files and the correspondence between data containers and data sections differ by format, and are described later for the Excel format and the YAML format respectively.
+A data container corresponds one-to-one to a test class. The placement of files and the correspondence between data containers and data sections differ by format, and are described below for the Excel format and the YAML format respectively.
 
 .. image:: images/testdata_notation/testdata_layout.png
   :scale: 100
@@ -58,13 +58,13 @@ When writing test data, keep the following in mind regardless of the format.
 
 .. important::
 
-  Write test data so that the results do not change depending on the execution order of test methods. The results must be the same whether the class is run alone or together with others. Because the testing framework commits during test execution, the contents of the database may change due to preceding or following tests. Therefore, all preconditions required by a test class must be prepared with the test data in that test class. This prevents accidental successes and failures caused by the execution order, and keeps the preconditions clear from just the test data or the source code.
+  Write test data so that the results do not change depending on the execution order of test methods. The results must be the same whether the class is run alone or together with others. Because the testing framework commits during test execution, the contents of the database may change due to preceding or following tests. Therefore, all preconditions required by a test class must be prepared with the test data in that test class. This prevents accidental successes and failures caused by the execution order, and ensures that the preconditions can be understood just by looking at the test data or the source code.
 
 .. tip::
 
-  For tables that are basically read-only, such as master data, it is a good idea to prepare a common test data file, describe the data in it, and reuse it across the entire project. If the data is loaded only once before test execution, or tests are run on the assumption that it has already been prepared, the test data is easier to maintain and the tests run faster.
+  For tables that are basically read-only, such as master data, it is a good idea to prepare a common test data file, write the data in it, and reuse it across the entire project. If the data is inserted only once before test execution, or tests are run on the assumption that it has already been prepared, the test data is easier to maintain and the tests run faster.
 
-  Using :ref:`gsp-dba-maven-plugin <gsp-maven-plugin>` is recommended for loading master data. In addition, :ref:`Master Data Recovery Function <master_data_restore>` automatically restores changes made to master data during test execution to their original state when the test ends. This allows even tests that change master data to run without affecting other tests.
+  Using :ref:`gsp-dba-maven-plugin <gsp-maven-plugin>` is recommended for inserting master data. In addition, :ref:`Master Data Recovery Function <master_data_restore>` automatically restores changes made to master data during test execution to their original state when the test ends. This allows even tests that change master data to run without affecting other tests.
 
 .. rubric:: For Excel format
 
@@ -93,7 +93,7 @@ For Excel sheets as well, it is recommended to prepare one sheet per test method
 
   The correspondence between sheet names and test method names is a "recommendation", not a "constraint", and the framework works correctly even if they differ. However, if you adopt your own naming convention, apply it consistently within the project.
 
-All Excel cells must be formatted as text. It is a good idea to set the cells in the target range to text format before you start. Borders and cell colors are optional, and using them can be expected to improve review quality and maintainability.
+All Excel cells must be formatted as text. It is a good idea to set the cells in the target range to text format before you start. Borders and cell colors are optional; adding them can be expected to improve review quality and maintainability.
 
 .. important::
 
@@ -122,15 +122,15 @@ As with the Excel format, it is recommended to give the directory that serves as
 
 .. important::
 
-  The extension of a YAML file is ``.yaml``. Files with ``.yml`` are not read. Only the process that reads table preparation data (``setup_tables``) does not raise an error when the file is not found, and treats it as having no preparation data. Therefore, if the extension is wrong, the processes that read the test shot list and expected values throw a file-not-found exception, but the process that loads preparation data ends without doing anything. In a class unit test, the test target is executed without the data being loaded, and an exception occurs only when the expected values are read. :ref:`Master Data Input Tool <master_data_tool>` throws an exception when it reads a ``.yml`` file.
+  The extension of a YAML file is ``.yaml``. Files with ``.yml`` are not read. Only the process that reads table preparation data (``setup_tables``) does not raise an error when the file is not found, and treats it as having no preparation data. Therefore, if the extension is wrong, the processes that read the test shot list and expected values throw a file-not-found exception, but the process that inserts preparation data ends without doing anything. In a class unit test, the test target is executed without the data being inserted, and an exception occurs only when the expected values are read. :ref:`Master Data Input Tool <master_data_tool>` throws an exception when it reads a ``.yml`` file.
 
 YAML files conform to YAML 1.2. Note that one of the main differences from YAML 1.1 is that ``yes``, ``no``, ``on``, and ``off`` are treated as strings, not boolean values. A JSON Schema is defined for YAML test data, and it is bundled in the ``nablarch-testing-yaml`` jar as ``nablarch/test/ntf-testdata-yaml-schema.json``. Validation against this schema is performed during parsing.
 
-In YAML files, always enclose every data value in ``rows:`` in double quotes. Only when you want a Java null, write ``null`` without quotes. Schema structure values such as ``type:``, ``record_type:``, and ``path:`` do not need quotes. However, a value consisting only of digits (such as ``record_type: 1`` and ``path: 1``) is converted to a number and causes a schema validation error, so enclose it in double quotes.
+In YAML files, always enclose every data value in ``rows:`` in double quotes. Write ``null`` without quotes only when you want a Java null. Values of schema structure keys, such as ``type:``, ``record_type:``, and ``path:``, do not need quotes. However, a value consisting only of digits (such as ``record_type: 1`` and ``path: 1``) is converted to a number and causes a schema validation error, so enclose it in double quotes.
 
 .. important::
 
-  Without quotes, SnakeYAML converts values to numbers or boolean values (for example, ``1`` becomes an integer and ``true`` becomes a boolean value), causing a schema validation error. If you quote it as ``"null"``, it becomes a string. The double quotes enclosing a value are removed by the YAML parser, and any other double quotes remain as part of the value. The removal of one layer of surrounding double quotes performed in the Excel format is not performed in the YAML format.
+  Without quotes, SnakeYAML converts values to numbers or boolean values (for example, ``1`` becomes an integer and ``true`` becomes a boolean value), causing a schema validation error. A quoted ``"null"`` becomes a string. The double quotes enclosing a value are removed by the YAML parser, and any other double quotes remain as part of the value. Unlike the Excel format, the YAML format does not remove the outermost pair of double quotes enclosing the value.
 
   A value becomes a Java null when it is a lowercase ``null`` without quotes, or when no value is written (when nothing is written after ``:``, as in ``COL:``). ``NULL``, ``Null``, and ``~`` are treated as strings. To specify an empty string, write ``""``. In the Excel format, ``null`` is treated as null regardless of case, and an empty cell becomes an empty string, so be careful when transferring Excel format data by hand.
 
@@ -138,7 +138,7 @@ In YAML files, always enclose every data value in ``rows:`` in double quotes. On
 
 Data blocks and data types
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In one data section, data for three purposes, namely test shots, preparation data, and expected values, coexist in units of data blocks.
+Within one data section, data for three purposes (test shots, preparation data, and expected values) coexist as separate data blocks.
 
 .. list-table::
   :class: white-space-normal
@@ -146,19 +146,19 @@ In one data section, data for three purposes, namely test shots, preparation dat
   :widths: 15,45,40
 
   * - Purpose
-    - Contents
+    - Description
     - Main data blocks
   * - Test shot
     - An entry that represents one execution, such as sending a request or starting a batch
     - Test shot list (data type ``LIST_MAP``, ID ``testShots``)
   * - Preparation data
-    - Data loaded into the database and files before test execution
+    - Data inserted into the database and files before test execution
     - ``SETUP_TABLE``, ``SETUP_FIXED``, ``SETUP_VARIABLE``, etc.
   * - Expected value
     - The state checked after test execution (database, output files, messages, search results, etc.)
     - ``EXPECTED_*``, ``RESPONSE_*``, etc.
 
-The storage hierarchy, in which a data container is divided into data sections and multiple data blocks coexist in each section, is as shown in the figure in :ref:`Correspondence between test classes and test data <testdata_notation-file_structure>`.
+The figure in :ref:`Correspondence between test classes and test data <testdata_notation-file_structure>` shows the storage hierarchy, in which a data container is divided into data sections and multiple data blocks coexist in each section.
 
 A data type is a reserved word that indicates the purpose of a data block, and is the starting point of parsing. The notations for group IDs, the test shot list, file data, and messaging are all tied to data types. Among the rules for interpreting cell values and entry values, special notation and comments apply across all data types, and marker columns apply to data types that have a row of column names (table data and ``LIST_MAP``).
 
@@ -215,28 +215,28 @@ The following 13 data types are available.
     - Only the first one is valid (the second and subsequent ones are ignored)
   * - ``EXPECTED_REQUEST_HEADER_MESSAGES``
     - Fixed-length file that shows the expected values of request messages (header)
-    - All are collected when a group ID is specified; the first one when the ID is specified directly
+    - All are collected when a group ID is specified; only the first one is used when the ID is specified directly
   * - ``EXPECTED_REQUEST_BODY_MESSAGES``
     - Fixed-length file that shows the expected values of request messages (body)
-    - All are collected when a group ID is specified; the first one when the ID is specified directly
+    - All are collected when a group ID is specified; only the first one is used when the ID is specified directly
   * - ``RESPONSE_HEADER_MESSAGES``
     - Fixed-length file that shows response messages (header)
-    - All are collected when a group ID is specified; the first one when the ID is specified directly
+    - All are collected when a group ID is specified; only the first one is used when the ID is specified directly
   * - ``RESPONSE_BODY_MESSAGES``
     - Fixed-length file that shows response messages (body)
-    - All are collected when a group ID is specified; the first one when the ID is specified directly
+    - All are collected when a group ID is specified; only the first one is used when the ID is specified directly
 
 A data block is identified by the combination of the data type and the identifier value (table name, file path, ID, etc.). How the identifier is written differs by format.
 
-For actual examples, see :ref:`Data blocks and data types <testdata_examples-data_block_types>`.
+For examples, see :ref:`Data blocks and data types <testdata_examples-data_block_types>`.
 
 .. rubric:: For Excel format
 
 Write ``data type=identifier value`` in the first cell of the data block. The cell matches if it starts with the data type name (prefix match). Example: ``SETUP_TABLE=USER_MASTER``
 
-Multiple data blocks of the same data type can be written in the same sheet. Which one is valid when there are multiple data blocks with the same data type and the same identifier value (ID) is as shown in "When there are multiple data blocks with the same ID" in the data type list above.
+Multiple data blocks of the same data type can be written in the same sheet. When there are multiple data blocks with the same data type and the same identifier value (ID), the column "When there are multiple data blocks with the same ID" in the data type list above shows which one is valid.
 
-For actual examples, see :ref:`Data blocks and data types <testdata_examples-data_block_types>`.
+For examples, see :ref:`Data blocks and data types <testdata_examples-data_block_types>`.
 
 .. rubric:: For YAML format
 
@@ -281,7 +281,7 @@ Use a dedicated top-level key for each data type. Keys are determined by exact m
 
 A top-level key cannot be duplicated in the same file. Place data of the same kind as a list under the same key.
 
-For actual examples, see :ref:`Data blocks and data types <testdata_examples-data_block_types>`.
+For examples, see :ref:`Data blocks and data types <testdata_examples-data_block_types>`.
 
 .. _testdata_notation-group_id:
 
@@ -295,11 +295,11 @@ The following rules apply to specifying group IDs.
 
   Data blocks that do not have a group ID form the default group. For a test shot whose group ID column in the test shot list is left blank, no data from any group is used.
 
-* Only for table data blocks in tests of Nablarch batch applications and messaging is the data of the default group used together with the data of the specified group
+* Data of the default group is also used, but only for table data blocks in tests of Nablarch batch applications and messaging
 
-  For table data blocks (``SETUP_TABLE``, ``EXPECTED_TABLE``, and ``EXPECTED_COMPLETE_TABLE``), only in tests of Nablarch batch applications and messaging, specifying a group ID for a test shot causes the data of the default group to be used as well. In preparation data, if the same table exists in both the default group and the specified group, the data of the default group is loaded first, and then that table is reloaded with the data of the specified group. For tables in tests of web applications, only the data of the specified group ID is used, and data blocks without a group ID are not used.
+  For table data blocks (``SETUP_TABLE``, ``EXPECTED_TABLE``, and ``EXPECTED_COMPLETE_TABLE``), only in tests of Nablarch batch applications and messaging, specifying a group ID for a test shot causes the data of the default group to be used as well. In preparation data, if the same table exists in both the default group and the specified group, the data of the default group is inserted first, and then that table is inserted again with the data of the specified group. For tables in tests of web applications, only the data of the specified group ID is used, and data blocks without a group ID are not used.
 
-  File data blocks (``SETUP_FIXED``, ``SETUP_VARIABLE``, ``EXPECTED_FIXED``, and ``EXPECTED_VARIABLE``) can be selected by group ID only in tests of Nablarch batch applications. Only the data of the specified group ID is used, and the data of the default group is not used together with it. In tests of web applications, file preparation data (``SETUP_FIXED`` and ``SETUP_VARIABLE``) cannot be selected by group ID. Regardless of the group ID specified for tables, only data blocks without a group ID are loaded for each test shot.
+  File data blocks (``SETUP_FIXED``, ``SETUP_VARIABLE``, ``EXPECTED_FIXED``, and ``EXPECTED_VARIABLE``) can be selected by group ID only in tests of Nablarch batch applications. Only the data of the specified group ID is used, and the data of the default group is not used together with it. In tests of web applications, file preparation data (``SETUP_FIXED`` and ``SETUP_VARIABLE``) cannot be selected by group ID. Regardless of the group ID specified for tables, only data blocks without a group ID are inserted for each test shot.
 
 * The handling of ``default`` differs by processing architecture
 
@@ -309,7 +309,7 @@ The following rules apply to specifying group IDs.
 
   In the Excel format, the part after the first ``=`` in the row that declares the data type is read as a value such as a table name or file path. Therefore, if a group ID contains ``=``, the table name or other value is not read correctly. In the YAML format, writing a value that contains ``=`` in ``group_id`` causes an error in schema validation during parsing. ``[``, ``]``, spaces, and full-width characters can be used in both formats.
 
-How data blocks are collected is predetermined by the data type.
+The way data blocks are collected is predetermined for each data type.
 
 .. list-table::
   :class: white-space-normal
@@ -328,7 +328,7 @@ How data blocks are collected is predetermined by the data type.
 
 How group IDs are written differs by format.
 
-For actual examples, see :ref:`Selecting data by group ID <testdata_examples-group_id>`.
+For examples, see :ref:`Selecting data by group ID <testdata_examples-group_id>`.
 
 .. rubric:: For Excel format
 
@@ -336,11 +336,11 @@ Append ``[group ID]`` immediately after the data type name. Example: ``SETUP_TAB
 
 .. important::
 
-  When writing data for multiple data types or multiple group IDs, write the data for each one together. Because the data in a sheet is read from top to bottom, if data of different data types or different group IDs is written alternately, reading may stop partway, and the test may succeed without errors in the subsequent data being detected. For example, if ``EXPECTED_TABLE`` and ``EXPECTED_COMPLETE_TABLE`` are written alternately as shown below, the collection of ``EXPECTED_TABLE`` ends with the single block ``TABLE1``, and the test succeeds even if the subsequent ``TABLE3`` contains errors.
+  When writing data for multiple data types or multiple group IDs, keep the data for each one together. Because the data in a sheet is read from top to bottom, if data of different data types or different group IDs is interleaved, reading may stop partway, and the test may succeed without detecting errors in the remaining data. For example, if ``EXPECTED_TABLE`` and ``EXPECTED_COMPLETE_TABLE`` are interleaved as shown below, only ``TABLE1`` is collected as ``EXPECTED_TABLE``, and the test succeeds even if the subsequent ``TABLE3`` contains errors.
 
   .. code-block:: text
 
-    NG (data types alternate)
+    Incorrect (data types interleaved)
     EXPECTED_TABLE=TABLE1
     :
     EXPECTED_COMPLETE_TABLE=TABLE2
@@ -350,7 +350,7 @@ Append ``[group ID]`` immediately after the data type name. Example: ``SETUP_TAB
     EXPECTED_COMPLETE_TABLE=TABLE4
     :
 
-    OK (grouped by data type)
+    Correct (grouped by data type)
     EXPECTED_TABLE=TABLE1
     :
     EXPECTED_TABLE=TABLE3
@@ -360,11 +360,11 @@ Append ``[group ID]`` immediately after the data type name. Example: ``SETUP_TAB
     EXPECTED_COMPLETE_TABLE=TABLE4
     :
 
-  Similarly, when there are multiple blocks with the same group ID, write them together. For example, when the preparation data for group ``case_001`` is split into two tables, ``EMPLOYEE`` and ``DEPT``, if the blocks are written alternately with ``case_002`` in between as shown below, the collection of ``case_001`` ends with the single block ``EMPLOYEE``, and ``DEPT`` is not read, so that data is treated as empty.
+  Similarly, when there are multiple blocks with the same group ID, keep them together. For example, when the preparation data for group ``case_001`` is split into two tables, ``EMPLOYEE`` and ``DEPT``, if the blocks are interleaved with ``case_002`` as shown below, only ``EMPLOYEE`` is collected for ``case_001``, and ``DEPT`` is not read, so the ``DEPT`` data is treated as empty.
 
   .. code-block:: text
 
-    NG (group IDs alternate)
+    Incorrect (group IDs interleaved)
     SETUP_TABLE[case_001]=EMPLOYEE
     :
     SETUP_TABLE[case_002]=EMPLOYEE
@@ -372,7 +372,7 @@ Append ``[group ID]`` immediately after the data type name. Example: ``SETUP_TAB
     SETUP_TABLE[case_001]=DEPT
     :
 
-    OK (grouped by group ID)
+    Correct (grouped by group ID)
     SETUP_TABLE[case_001]=EMPLOYEE
     :
     SETUP_TABLE[case_001]=DEPT
@@ -380,7 +380,7 @@ Append ``[group ID]`` immediately after the data type name. Example: ``SETUP_TAB
     SETUP_TABLE[case_002]=EMPLOYEE
     :
 
-For actual examples, see :ref:`Selecting data by group ID <testdata_examples-group_id>`.
+For examples, see :ref:`Selecting data by group ID <testdata_examples-group_id>`.
 
 .. rubric:: For YAML format
 
@@ -394,13 +394,13 @@ Add a ``group_id:`` field to the entry.
       rows:
         # ...
 
-Because each top-level key is read independently, reading does not stop partway as in the Excel format, even if different data blocks are written alternately.
+Because each top-level key is read independently, reading does not stop partway, unlike in the Excel format, even if different data blocks are interleaved.
 
 .. important::
 
   For the messages for sending synchronous message (``expected_request_header_messages``, ``expected_request_body_messages``, ``response_header_messages``, and ``response_body_messages``), write entries with the same group ID together. These messages are sometimes read only by the identifier value (request ID), regardless of the group ID, as when the mockup class for subfunction unit tests reads them. In that case, the first of the entries with the same identifier value is read. When the data is converted to the Excel format with :ref:`Test Data Conversion Tool <testdata_converter>`, entries with the same group ID are written out together. Therefore, if there are entries with a different group ID or entries without a group ID between entries with the same group ID, the entry that is read when reading only by the identifier value may differ before and after the conversion.
 
-For actual examples, see :ref:`Selecting data by group ID <testdata_examples-group_id>`.
+For examples, see :ref:`Selecting data by group ID <testdata_examples-group_id>`.
 
 .. _testdata_notation-usage:
 
@@ -412,9 +412,9 @@ This section shows how to write each target, namely the test shot list, ``LIST_M
 
 Write the test shot list (testShots)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The test shot list (``testShots``) is a data block for executing each entry as one test shot. It is one of the data blocks that use the data type ``LIST_MAP``, and the notation of ``LIST_MAP`` itself is described later in :ref:`Write LIST_MAP data <testdata_notation-list_map>`. This section first shows the format of the ``testShots`` block itself and the required columns common to all processing architectures, and then describes the columns available for web applications and Nablarch batch applications, how to specify command line arguments for batches, and the columns available for messaging and entity validation, in that order.
+The test shot list (``testShots``) is a data block for executing each entry as one test shot. It is one of the data blocks that use the data type ``LIST_MAP``, and the notation of ``LIST_MAP`` itself is described below in :ref:`Write LIST_MAP data <testdata_notation-list_map>`. This section first shows the format of the ``testShots`` block itself and the required columns common to all processing architectures, and then describes the columns available for web applications and Nablarch batch applications, how to specify command line arguments for batches, and the columns available for messaging and entity validation, in that order.
 
-For actual examples, see :ref:`Write the test shot list (testShots) <testdata_examples-test_shots>`.
+For examples, see :ref:`Write the test shot list (testShots) <testdata_examples-test_shots>`.
 
 Write the testShots block itself
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -453,16 +453,16 @@ In addition to the common columns, the following columns can be used.
     - Description
     - Required
   * - ``context``
-    - The name of the ``LIST_MAP`` that contains the request ID, user information, and HTTP method. Only one entry is valid. Write the HTTP method in the ``HTTP_METHOD`` column of this ``LIST_MAP`` (if omitted, ``"POST"`` is used)
+    - The name of the ``LIST_MAP`` that contains the request ID, user information, and HTTP method. Only one entry of that ``LIST_MAP`` is valid. Write the HTTP method in the ``HTTP_METHOD`` column of this ``LIST_MAP`` (if omitted, ``"POST"`` is used)
     - Required
   * - ``isValidToken``
-    - Whether to set the token of the double submission prevention function. The token is set only when ``true`` is specified. Any other value (``false``, blank, ``1``, etc.) is treated as no token (evaluated with ``Boolean.parseBoolean``). For how to set and check the token, see :ref:`Set the token of the double submission prevention function <how_to_set_token_in_request_unit_test>`
+    - Whether to set the token of the double submission prevention function. The token is set only when ``true`` is specified. Any other value (``false``, blank, ``1``, etc.) means that no token is set (evaluated with ``Boolean.parseBoolean``). For how to set and check the token, see :ref:`Set the token of the double submission prevention function <how_to_set_token_in_request_unit_test>`
     - Required
   * - ``cookie``
-    - The ID of the ``LIST_MAP`` that contains the required cookie information. In that ``LIST_MAP``, write the cookie names as column names and the values to send in the first row (the second and subsequent rows are not used). If omitted, it is treated as no cookies
+    - The ID of the ``LIST_MAP`` that contains the required cookie information. In that ``LIST_MAP``, write the cookie names as column names and the values to send in the first row (the second and subsequent rows are not used). If omitted, no cookies are sent
     -
   * - ``queryParams``
-    - The ID of the ``LIST_MAP`` that contains the required query parameter information. In that ``LIST_MAP``, write the parameter names as column names and the values to send in the first row (the second and subsequent rows are not used). If omitted, it is treated as no parameters
+    - The ID of the ``LIST_MAP`` that contains the required query parameter information. In that ``LIST_MAP``, write the parameter names as column names and the values to send in the first row (the second and subsequent rows are not used). If omitted, no parameters are sent
     -
   * - ``setUpTable``
     - Collects the ``SETUP_TABLE`` blocks with the same group ID and INSERTs them. Skipped if empty
@@ -493,7 +493,7 @@ In addition to the columns of the test shot list, note the following.
 
 * Write request parameters in a ``LIST_MAP`` with the ID ``requestParams``
 
-  ``requestParams`` is not a column of ``testShots`` but a ``LIST_MAP`` with a reserved ID placed in the data section. Write the HTTP request parameters to send so that each row corresponds to a row of the test shot list. The rows are associated by their order: the test shot in the first row of the test shot list corresponds to the data in the first row of the request parameter table, and so on. To make the correspondence with test shots easy to see, it is a good idea to write the test shot number as a marker column (described later). Request parameters must always be written. Even when there are no request parameters, such as for a request that displays an initial screen, prepare in ``LIST_MAP=requestParams`` a column that contains only the test shot numbers, with as many rows as there are test shots.
+  ``requestParams`` is not a column of ``testShots`` but a ``LIST_MAP`` with a reserved ID placed in the data section. Write the HTTP request parameters to send so that each row corresponds to a row of the test shot list. The rows are associated by their order: the test shot in the first row of the test shot list corresponds to the data in the first row of the request parameter table, and so on. To make the correspondence with test shots easy to see, it is a good idea to write the test shot number as a marker column (described below). Request parameters must always be written. Even when there are no request parameters, such as for a request that displays an initial screen, prepare ``LIST_MAP=requestParams`` with only a column of test shot numbers and one row per test shot.
 
 * To send multiple values for one key, write the values separated by commas
 
@@ -557,7 +557,7 @@ To specify command line arguments for starting a batch, add columns in the form 
 
   The indexes n must be consecutive integers.
 
-If a column other than those above is added to the test shot list, the column is regarded as a command line option. For example, if the values ``valueA`` and ``valueB`` are written in columns named ``paramA`` and ``paramB``, it is equivalent to specifying the following command line options. All columns other than those used by the testing framework (``no``, ``description``, ``expectedStatusCode``, ``setUpFile``, and ``expectedFile``), including ``setUpTable``, ``expectedTable``, ``expectedLog``, ``diConfig``, ``requestPath``, and ``userId``, are passed as options, and columns whose values are blank also become options without values.
+If a column other than ``args[n]`` is added to the test shot list, the column is regarded as a command line option. For example, if the values ``valueA`` and ``valueB`` are written in columns named ``paramA`` and ``paramB``, it is equivalent to specifying the following command line options. All columns except those used by the testing framework (``no``, ``description``, ``expectedStatusCode``, ``setUpFile``, and ``expectedFile``) are passed as options, including ``setUpTable``, ``expectedTable``, ``expectedLog``, ``diConfig``, ``requestPath``, and ``userId``. A column whose value is blank also becomes an option without a value.
 
 .. code-block:: bash
 
@@ -612,7 +612,7 @@ In addition to the columns of the test shot list, note the following.
 
 * For HTTP receive message, ``diConfig``, ``requestPath``, and ``userId`` are required
 
-  When using the JSON or XML data format, leave ``expectedStatusCode`` blank. The status code is also compared as part of the comparison with the message body of the message. This is because the framework control header is also included in the message body.
+  When the JSON or XML data format is used, leave ``expectedStatusCode`` blank. The status code is compared as part of the comparison with the message body, because the framework control header is also included in the message body.
 
 Write the columns for entity validation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -675,15 +675,15 @@ is equivalent to the List obtained with the following code.
   second.put("expected", "Ichiro Suzuki");
   list.add(second);
 
-The ID of a ``LIST_MAP`` is searched by exact match. If there are multiple data blocks with the same ID in the same data section, the first one wins, and the second and subsequent ones are ignored. This ID resolution rule is common to uses other than ``testShots``, such as values set in the ThreadContext and log verification data. For example, the same ``LIST_MAP`` format is also used to hold values set in ``ThreadContext`` (``USER_ID``, ``REQUEST_ID``, ``LANG``, etc.) and expected user information (kanji name, kana name, email address, etc.).
+The ID of a ``LIST_MAP`` is searched by exact match. If there are multiple data blocks with the same ID in the same data section, only the first one is used, and the second and subsequent ones are ignored. This ID resolution rule is common to uses other than ``testShots``, such as values set in ``ThreadContext`` and log verification data. For example, the same ``LIST_MAP`` format is also used to hold values set in ``ThreadContext`` (``USER_ID``, ``REQUEST_ID``, ``LANG``, etc.) and expected user information (kanji name, kana name, email address, etc.).
 
-For actual examples, see :ref:`Write LIST_MAP data <testdata_examples-list_map>`.
+For examples, see :ref:`Write LIST_MAP data <testdata_examples-list_map>`.
 
 .. rubric:: For Excel format
 
 In the first row, write ``LIST_MAP=`` followed by an ID that is unique within the sheet. The second row is read as the Map keys, and the third and subsequent rows are read as the Map values.
 
-For actual examples, see :ref:`Write LIST_MAP data <testdata_examples-list_map>`.
+For examples, see :ref:`Write LIST_MAP data <testdata_examples-list_map>`.
 
 .. rubric:: For YAML format
 
@@ -699,7 +699,7 @@ Write the data in the entry with the specified ID under ``list_maps:``.
         - no: "2"
           description: "Error case"
 
-For actual examples, see :ref:`Write LIST_MAP data <testdata_examples-list_map>`.
+For examples, see :ref:`Write LIST_MAP data <testdata_examples-list_map>`.
 
 .. _testdata_notation-table_data:
 
@@ -707,9 +707,9 @@ Write table data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Test data that corresponds to database tables (table data) is written with one of the data types ``SETUP_TABLE``, ``EXPECTED_TABLE``, and ``EXPECTED_COMPLETE_TABLE``. All of them have a common structure: the data type and identifier value, column names, and data rows. ``LIST_MAP`` shares this structure, but it does not correspond to a database table; it is general-purpose data held in memory as a Java ``List<Map<String, String>>`` (for details, see :ref:`Write LIST_MAP data <testdata_notation-list_map>`). This section describes points to note when writing preparation data, how to consolidate preparation data common to an entire test class, points to note when writing expected values, omitting columns, and writing zero-row data. The notation that differs by format is then shown separately for the Excel format and the YAML format.
 
-There are restrictions on the field data types of the columns that can be written in test data. Only columns of types supported by :java:extdoc:`SqlPStatement <nablarch.core.db.statement.SqlPStatement>` can be written as test data. Columns of other field data types (for example, Oracle ROWID and PostgreSQL OID) cannot be written.
+There are restrictions on the types of the columns that can be written in test data. Only columns of types supported by :java:extdoc:`SqlPStatement <nablarch.core.db.statement.SqlPStatement>` can be written as test data. Columns of other types (for example, Oracle ROWID and PostgreSQL OID) cannot be written.
 
-For actual examples, see :ref:`Write table data <testdata_examples-table_data>`.
+For examples, see :ref:`Write table data <testdata_examples-table_data>`.
 
 Write preparation data (SETUP_TABLE)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -723,9 +723,9 @@ When writing preparation data (``SETUP_TABLE``), note the following.
 
 Consolidate common preparation data
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Write preparation data common to an entire test class together in a data section named ``setUpDb``. The ``SETUP_TABLE`` blocks written here are loaded once per call of the method that runs the test (``execute``), before the first test shot is executed. When ``execute`` is called multiple times from one test method, the data is reloaded each time. For Nablarch batch applications and messaging, specifying ``true`` as the second argument of the method that runs the test reloads the data for each test shot. Multiple ``SETUP_TABLE`` blocks can be written in one data section, and at run time all the ``SETUP_TABLE`` blocks in that data section are registered.
+Write preparation data common to an entire test class together in a data section named ``setUpDb``. The ``SETUP_TABLE`` blocks written here are inserted once per call of the method that runs the test (``execute``), before the first test shot is executed. When ``execute`` is called multiple times from one test method, the data is inserted again each time. For Nablarch batch applications and messaging, you can also insert the data again for each test shot by specifying ``true`` as the second argument of the method that runs the test. Multiple ``SETUP_TABLE`` blocks can be written in one data section, and at run time all the ``SETUP_TABLE`` blocks in that data section are registered.
 
-For preparation data that differs for each test shot, write ``SETUP_TABLE`` in the data section of the test method instead of ``setUpDb``, and specify its group ID in the ``setUpTable`` column of the test shot list (see :ref:`Selecting data by group ID <testdata_notation-group_id>`). This data is loaded for each test shot after ``setUpDb`` is loaded. Because ``SETUP_TABLE`` DELETEs all rows of the target table before INSERTing, if the same table is written in both places, that table contains only the preparation data of the test shot.
+For preparation data that differs for each test shot, write ``SETUP_TABLE`` in the data section of the test method instead of ``setUpDb``, and specify its group ID in the ``setUpTable`` column of the test shot list (see :ref:`Selecting data by group ID <testdata_notation-group_id>`). This data is inserted for each test shot after ``setUpDb`` is inserted. Because ``SETUP_TABLE`` DELETEs all rows of the target table before INSERTing, if the same table is written in both places, that table contains only the preparation data of the test shot.
 
 Write expected values (EXPECTED_TABLE, etc.)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -737,7 +737,7 @@ When writing expected values (``EXPECTED_TABLE``), note the following.
 
 .. important::
 
-  When primary key values are determined by automatic numbering (IDENTITY, sequences, etc.), the values issued during test execution are not fixed, so primary key values cannot be written on the expected side. For numbering with sequence objects, replacing it with table numbering in the component configuration file for testing makes the values during test execution known (see :ref:`Fixing the System Date and Time and Generated IDs <fixed_time_and_id>`). When numbering is performed on the database side and cannot be replaced, as with IDENTITY columns, the table cannot be verified with ``EXPECTED_TABLE`` or ``EXPECTED_COMPLETE_TABLE``. SELECT the columns other than the primary key in the test code, and compare the result with expected values in a :ref:`LIST_MAP <testdata_notation-list_map>` using ``assertSqlResultSetEquals`` (see :ref:`Component Unit Test (Action Class and Component Class) <component_unit_test>` and :ref:`Request Unit Test (Web Application) <request_unit_test_web>`).
+  When primary key values are determined by automatic numbering (IDENTITY, sequences, etc.), the values issued during test execution are not fixed, so primary key values cannot be written on the expected side. For numbering with sequence objects, you can make the values at test execution known in advance by replacing it with table numbering in the component configuration file for testing (see :ref:`Fixing the System Date and Time and Generated IDs <fixed_time_and_id>`). When numbering is performed on the database side and cannot be replaced, as with IDENTITY columns, the table cannot be verified with ``EXPECTED_TABLE`` or ``EXPECTED_COMPLETE_TABLE``. SELECT the columns other than the primary key in the test code, and compare the result with expected values in a :ref:`LIST_MAP <testdata_notation-list_map>` using ``assertSqlResultSetEquals`` (see :ref:`Component Unit Test (Action Class and Component Class) <component_unit_test>` and :ref:`Request Unit Test (Web Application) <request_unit_test_web>`).
 
 You do not need to be aware of the order of records at comparison time, because records are compared by matching primary keys. Multiple ``EXPECTED_TABLE`` blocks can be written in one data section, and all of them are compared at run time. The format of expected values for columns of type ``java.sql.Timestamp`` is ``"yyyy-mm-dd hh:mm:ss.fffffffff"`` (f is 9 digits of nanoseconds). Even when nanoseconds are not set, the value is displayed as 0 nanoseconds, so a decimal point and zero must be appended to the expected value (example: ``2010-01-01 12:34:56.0``).
 
@@ -787,7 +787,7 @@ The default values used when columns are omitted are as follows (these are the v
   * - Date type
     - The epoch (depends on the JVM time zone setting; ``"1970-01-01 09:00:00.0"`` in a JST environment)
   * - Binary type
-    - HexString of a 10-byte sequence of zero bytes
+    - HexString representing 10 zero bytes
   * - Boolean type
     - ``"false"``
 
@@ -807,7 +807,7 @@ When expected values have zero rows, the test verifies that the table has no rec
 
 The handling of column names differs by format. In the Excel format, the row of column names is required, and this row contains column names or a marker column. In the YAML format, column names are not needed, and an empty array ``[]`` is written in ``rows:``.
 
-For actual examples, see :ref:`Write table data with zero rows <testdata_examples-empty_table>`.
+For examples, see :ref:`Write table data with zero rows <testdata_examples-empty_table>`.
 
 .. rubric:: For Excel format
 
@@ -844,7 +844,7 @@ Write null values and empty strings as follows.
   * - Empty string in a date type column
     - Leave the cell empty (treated as null)
 
-For the header row (the second row), trailing empty cells give the same result as stopping the description at that point. The following header row gives the same result as writing only the two columns ``ID`` and ``NAME``.
+In the row of column names (the second row), trailing empty cells are treated as if the row ended before them. The following row of column names gives the same result as writing only the two columns ``ID`` and ``NAME``.
 
 .. list-table::
   :class: white-space-normal
@@ -858,7 +858,7 @@ For the header row (the second row), trailing empty cells give the same result a
     - Yamada
     -
 
-By the same mechanism, when a data row (the third and subsequent rows) has fewer cells than the header row, the columns that were not written are treated as having empty strings set.
+By the same mechanism, when a data row (the third and subsequent rows) has fewer cells than the row of column names, the columns that were not written are treated as if empty strings were set.
 
 Write zero-row data as follows. The same applies to both preparation data and expected values.
 
@@ -876,7 +876,7 @@ Write zero-row data as follows. The same applies to both preparation data and ex
 
 Even when no data rows are written, the row of column names cannot be omitted. Because the row following the identifier row is read as the row of column names, if the row of column names is not written, the next row that appears becomes the row of column names. When writing no column names at all, place only one marker column in this row. Because marker columns are excluded from reading, this results in zero-row table data without column names (see :ref:`Handle comments, marker columns, and empty entries <testdata_notation-comment_and_marker>`).
 
-For actual examples, see :ref:`Write table data <testdata_examples-table_data>`.
+For examples, see :ref:`Write table data <testdata_examples-table_data>`.
 
 .. rubric:: For YAML format
 
@@ -923,13 +923,13 @@ For zero-row data, write an empty array ``[]`` in ``rows:``. The same applies to
     - table: TABLE_NAME
       rows: []
 
-For actual examples, see :ref:`Write table data <testdata_examples-table_data>`.
+For examples, see :ref:`Write table data <testdata_examples-table_data>`.
 
 .. _testdata_notation-file_data:
 
 Write file data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Test data that corresponds to fixed-length files and variable-length files (file data) is written with one of the data types ``SETUP_FIXED`` and ``EXPECTED_FIXED`` (fixed-length), or ``SETUP_VARIABLE`` and ``EXPECTED_VARIABLE`` (variable-length). This section describes the order of description, the role of each element, the constraints common to both formats, directives, and field data types. The notation is described later for the Excel format and the YAML format respectively. Write a file data block in the following order.
+Test data that corresponds to fixed-length files and variable-length files (file data) is written with one of the data types ``SETUP_FIXED`` and ``EXPECTED_FIXED`` (fixed-length), or ``SETUP_VARIABLE`` and ``EXPECTED_VARIABLE`` (variable-length). This section describes the order in which the elements are written, the role of each element, the constraints common to both formats, directives, and field data types. The notation is described below for the Excel format and the YAML format respectively. Write a file data block in the following order.
 
 .. code-block:: text
 
@@ -988,7 +988,7 @@ The following rules apply to file data.
     Note the following two points about the handling of empty cells in data rows.
 
     - In the Excel format, a row in which all cells are empty is skipped entirely, as with blank rows in table data, and does not become a record. To make a record in which all fields are ``""``, write ``""`` in any one field
-    - If ``null`` is written in a trailing field, it becomes ``""`` regardless of the format. If there is a field after it that is neither an empty string nor null, it is kept as null (``""`` and ``null`` values lined up at the end all become ``""``)
+    - If ``null`` is written in a trailing field, it becomes ``""`` regardless of the format. However, if any field after that ``null`` has a value that is neither an empty string nor null, the ``null`` is kept as null (``""`` and ``null`` values that line up at the end of the row all become ``""``)
 
 * Padding is performed automatically according to the field data type
 
@@ -998,7 +998,7 @@ The following rules apply to file data.
 
   For example, ``0x1AB`` is interpreted as a 2-byte byte array, ``0000 0001 1010 1011`` (``0x01AB``). If the prefix ``0x`` is not added to the test data, the data is regarded as a string, encoded with the character encoding of the directive, and converted to a byte array. For example, in a file whose character encoding is Windows-31J, writing ``1AB`` in a binary type field converts it to a 3-byte byte array.
 
-A directive describes an attribute of the file or message format with two elements: a key name and a value (at least two elements are required). Default values can also be specified together in map format in the component configuration file. In the **Excel format**, write directives at the beginning of the file data block (before the record definitions) in the form ``| key name | value |``. In the **YAML format**, write them in the ``directives:`` object in ``key: value`` format.
+A directive specifies an attribute of the file or message format and is written with two elements: a key name and a value (at least two elements are required). Default values can also be specified together in map format in the component configuration file. In the **Excel format**, write directives at the beginning of the file data block (before the record definitions) in the form ``| key name | value |``. In the **YAML format**, write them in the ``directives:`` object in ``key: value`` format.
 
 The directive keys valid for fixed-length files are limited to the following 11.
 
@@ -1044,7 +1044,7 @@ The directive keys valid for variable-length files are limited to the following 
   * - ``record-separator``
     - Record separator. Specify line break codes with the symbols ``NONE`` / ``CR`` / ``LF`` / ``CRLF``. If something other than a symbol is written, that string itself becomes the separator
   * - ``field-separator``
-    - Field separator. The default is ``","``. Except for the two-character notation ``\t`` that represents a tab, a value that is not one character causes an error
+    - Field separator. The default is ``","``. The value must be one character; the only exception is ``\t``, a two-character notation that represents a tab. Any other value causes an error
   * - ``quoting-delimiter``
     - Quote character
   * - ``ignore-blank-lines``
@@ -1107,13 +1107,13 @@ The following rules apply to writing numeric fields.
 
   If a field data type named ``TEST_{type symbol}`` is registered in the component configuration file, that type is used instead of the original type. For how to register it, see :ref:`Register field data types for testing unsigned and signed numbers <testdata_setting-test_data_types>`.
 
-For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
+For examples, see :ref:`Write file data <testdata_examples-file_data>`.
 
 .. rubric:: For Excel format
 
 * Place directive rows after the identifier row, followed by the record type and subsequent rows
 
-  The order of description and the contents of each row are as follows.
+  The order in which the rows are written and the contents of each row are as follows.
 
   .. list-table::
     :class: white-space-normal
@@ -1159,11 +1159,11 @@ For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
     * - Group ID
       - Links the block to the group ID written in ``setUpFile`` or another column of the test shot list
     * - File path
-      - Write the file path from the current directory (including the file name)
+      - Write the file path (including the file name) relative to the current directory
     * - Directive row
       - Write directives. Write the setting value in the cell to the right of the directive name cell (multiple rows can be specified)
     * - Record type
-      - Write the record type. For multi-layout, write this description consecutively
+      - Write the record type. For multiple record layouts, write these rows consecutively
     * - Field name
       - Write as many as there are fields
     * - Field data type
@@ -1173,9 +1173,9 @@ For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
     * - Data
       - If there are multiple records, continue writing them on the following rows
 
-* Always leave the first element of the data empty
+* Always leave the first cell of each data row empty
 
-  As a constraint specific to the Excel format, always leave the first element of the data empty (null or an empty string).
+  As a constraint specific to the Excel format, always leave the first cell of each data row empty (null or an empty string).
 
 * Do not duplicate field names within one record type
 
@@ -1200,7 +1200,7 @@ For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
       - Field 3
     * - Header
       - Record classification (半角数字, 1 digit): ``0``
-      - FILLER (半角, 10 digits)
+      - FILLER (半角, 10 characters)
       -
     * - Data
       - Record classification (半角数字, 1 digit): ``1``
@@ -1209,10 +1209,10 @@ For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
     * - Trailer
       - Record classification (半角数字, 1 digit): ``8``
       - Record count (数値, 5 digits): ``2``
-      - FILLER (半角, 4 digits)
+      - FILLER (半角, 4 characters)
     * - End
       - Record classification (半角数字, 1 digit): ``9``
-      - FILLER (半角, 10 digits)
+      - FILLER (半角, 10 characters)
       -
 
 * For a 0-byte empty file, write only the directives and omit the record definitions
@@ -1225,7 +1225,7 @@ For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
     record-separator CRLF
     // Empty file
 
-For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
+For examples, see :ref:`Write file data <testdata_examples-file_data>`.
 
 .. rubric:: For YAML format
 
@@ -1249,20 +1249,20 @@ Write as follows.
 - Each element of ``fields:`` has the form ``{name: field name, type: field data type, length: byte length}``
 - Write ``type`` with the same Japanese type names as in Excel. The conversion tool also outputs the Excel type names as is
 - ``length`` is valid as either an integer (``length: 10``) or a string (``length: "10"``), and YAML generated by the conversion tool uses the string form
-- Each row of ``rows:`` is in array form, with values lined up in the same order and the same number as ``fields:``. The Excel format constraint that the first element must be empty does not apply
+- Each row of ``rows:`` is in array form, with values listed in the same order as ``fields:``, one value per field. The Excel format constraint that the first cell must be empty does not apply
 - Enclose the values in ``rows:`` in double quotes
 - The three keys ``path``, ``type``, and ``records`` are required
 - Values of ``directives:`` may be written as integers or boolean values, as in ``record-length: 10``, or as strings enclosed in double quotes, as in ``record-length: "10"``. YAML generated by the conversion tool uses the string form
 - For a record layout with zero data rows, write an empty array ``[]`` in ``rows:``
 - For a 0-byte empty file, write an empty array ``[]`` in ``records:``. This has a different meaning from ``rows: []`` (record definitions exist but there are no data rows)
 
-For actual examples, see :ref:`Write file data <testdata_examples-file_data>`.
+For examples, see :ref:`Write file data <testdata_examples-file_data>`.
 
 .. _testdata_notation-messaging_data:
 
 Write messaging data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In test data for messaging (messaging with MOM, HTTP messaging, etc.), request messages and response messages are written as data blocks in units of messages. Message data blocks are used in the following three ways depending on the type of test.
+In test data for messaging (messaging with MOM, HTTP messaging, etc.), request messages and response messages are written as data blocks, one data block per message. Message data blocks are used in the following three ways depending on the type of test.
 
 .. list-table::
   :class: white-space-normal
@@ -1276,7 +1276,7 @@ In test data for messaging (messaging with MOM, HTTP messaging, etc.), request m
     - Write the request message in ``MESSAGE=setUpMessages`` and the expected values of the response message in ``MESSAGE=expectedMessages``. The identifier values are fixed
     - Data section of the test class
   * - Tests of sending synchronous message (request unit test)
-    - The four data types described later. The identifier value is the request ID, and group IDs are added to select the data
+    - The four data types described below. The identifier value is the request ID, and group IDs are added to select the data
     - Data section of the test class
   * - Tests of sending synchronous message (mockup class for subfunction unit tests)
     - The same four data types. The identifier value is the request ID, and there is no group ID
@@ -1286,7 +1286,7 @@ For receiving asynchronous message, there is no response message, so ``expectedM
 
 This section describes the structure of message data blocks, messages for sending synchronous message, messages for the mockup class for subfunction unit tests, and error case tests, in that order. The notation that differs between the Excel format and the YAML format is shown separately at the end.
 
-For actual examples, see :ref:`Write messaging data <testdata_examples-messaging_data>`.
+For examples, see :ref:`Write messaging data <testdata_examples-messaging_data>`.
 
 Compose a message data block
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1298,7 +1298,7 @@ A message data block consists of the following three parts.
 
 * Framework control header
 
-  Write values common to the entire message as key-value pairs. The field names differ for each project and are determined by the ``reader.fwHeaderfields`` key of ``SystemRepository``. The defaults are the four fields ``requestId``, ``userId``, ``resendFlag``, and ``resultCode`` (example: ``reader.fwHeaderfields=requestId,addHeader``). To interpret the framework control header, an implementation class of ``FwHeaderDefinition`` must be registered as a component with the name ``fwHeaderDefinition``. If it is registered with a different name, override the ``getFwHeaderDefinitionName()`` method.
+  Write values common to the entire message as key-value pairs. The field names differ for each project and are determined by the ``reader.fwHeaderfields`` key of ``SystemRepository`` (example: ``reader.fwHeaderfields=requestId,addHeader``). The defaults are the four fields ``requestId``, ``userId``, ``resendFlag``, and ``resultCode``. To interpret the framework control header, an implementation class of ``FwHeaderDefinition`` must be registered as a component with the name ``fwHeaderDefinition``. If it is registered with a different name, override the ``getFwHeaderDefinitionName()`` method.
 
 * Message body
 
@@ -1369,9 +1369,9 @@ The following rules apply.
 
   The order in which they are written corresponds to the sending order. In the Excel format, also make the values of the sequential numbers follow that order. When there are multiple request IDs to send, the sending order cannot be tested.
 
-* For a message with multiple records, write headers and bodies alternately
+* For a message with multiple records, alternate headers and bodies
 
-  When a request message has multiple records, you may be tempted to write multiple pieces of business data under one header without duplicating the header, but headers and records must be written alternately. If the header is not defined repeatedly, the number of business data records and the number of headers do not match, and an assertion error occurs.
+  When a request message has multiple records, you may be tempted to write multiple pieces of business data under one header without duplicating the header, but headers and records must alternate. If the header is not defined repeatedly, the number of business data records and the number of headers do not match, and an assertion error occurs.
 
 * Write messages with the same request ID together and make their lengths the same
 
@@ -1423,7 +1423,7 @@ When using the JSON or XML data format, the following three points are required.
 
 * Always set ``file-type`` and assert the entire message as a string
 
-  Because the actual message is read according to the message length in the test data, it may not be read correctly if the two message lengths differ.
+  Because the actual message is read according to the message length in the test data, it may not be read correctly if the message length in the test data differs from that of the actual message.
 
 Write messages for the mockup class for subfunction unit tests
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1441,7 +1441,7 @@ The messages read by the mockup class for subfunction unit tests differ from tho
 
   For request messages, in messaging with MOM, define only the format used for log output. The mockup class for HTTP send message does not read request message data blocks and uses the format definition file for log output, so request messages do not need to be written.
 
-* Error case tests can also be performed with the ``errorMode:`` notation described later
+* Error case tests can also be performed with the ``errorMode:`` notation described below
 
 Write error case tests
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -1483,13 +1483,13 @@ Setting a specific value that starts with ``errorMode:`` in the first field of a
 
 * Label column
 
-  The first element of each row of the message body is a label column that is not read as a field. By convention, write ``no`` in the first element of the field name row, and write the sequential number of the message in the first element of each data row. The value for an error case test with ``errorMode:`` is also written in the cell next to this label column (the first field excluding ``no``).
+  The first cell of each row of the message body is a label column that is not read as a field. By convention, write ``no`` in the first cell of the field name row, and write the sequential number of the message in the first cell of each data row. The value for an error case test with ``errorMode:`` is also written in the cell next to this label column (the first field excluding ``no``).
 
 * Record type
 
-  Whether the first element of the field name row is treated as the record type depends on the data type, as described above. For a data type in which the written value becomes the record type as is, if ``no`` is written according to the convention, the record type also becomes ``no``.
+  Whether the first cell of the field name row is treated as the record type depends on the data type, as described above. For a data type in which the written value becomes the record type as is, if ``no`` is written according to the convention, the record type also becomes ``no``.
 
-For actual examples, see :ref:`Write messaging data <testdata_examples-messaging_data>`.
+For examples, see :ref:`Write messaging data <testdata_examples-messaging_data>`.
 
 .. rubric:: For YAML format
 
@@ -1524,7 +1524,7 @@ For actual examples, see :ref:`Write messaging data <testdata_examples-messaging
 
 * Each row of ``rows:``
 
-  Unlike the Excel format, no leading label column is placed; only the values are listed, in the same order and the same number as ``fields:``. The sequential numbers of messages used for sending synchronous message are assigned automatically from the order of description in ``rows:`` (starting from 1), so they are not written in the test data. For an expected request message without data rows, write an empty array ``[]`` in ``rows:``.
+  Unlike the Excel format, no leading label column is placed; only the values are listed, in the same order as ``fields:``, one value per field. The sequential numbers of messages used for sending synchronous message are assigned automatically, starting from 1, in the order in which the rows are written in ``rows:``, so they are not written in the test data. For an expected request message without data rows, write an empty array ``[]`` in ``rows:``.
 
 * Values of ``fw_header:``
 
@@ -1534,7 +1534,7 @@ For actual examples, see :ref:`Write messaging data <testdata_examples-messaging
 
   Write only one. Writing two or more causes an error.
 
-For actual examples, see :ref:`Write messaging data <testdata_examples-messaging_data>`.
+For examples, see :ref:`Write messaging data <testdata_examples-messaging_data>`.
 
 .. _testdata_notation-special_notation:
 
@@ -1556,7 +1556,7 @@ In values of test data, you can use not only the actual values themselves but al
     :widths: 100
 
     * - Available character types
-    * - Half-width alphabetic characters (半角英字) / Half-width numbers (半角数字) / Half-width symbols (半角記号) / Half-width kana (半角カナ) / Full-width alphabets (全角英字) / Full-width numbers (全角数字) / Full-width Hiragana (全角ひらがな) / Full-width Katakana (全角カタカナ) / Full-width Kanji (全角漢字) / Full-width symbols and others (全角記号その他) / Chinese characters (中国語) / Surrogate pairs (サロゲートペア) / Line breaks (改行) / External characters (外字)
+    * - Half-width alphabetic characters (半角英字) / Half-width digits (半角数字) / Half-width symbols (半角記号) / Half-width katakana (半角カナ) / Full-width alphabetic characters (全角英字) / Full-width digits (全角数字) / Full-width hiragana (全角ひらがな) / Full-width katakana (全角カタカナ) / Full-width kanji (全角漢字) / Full-width symbols and other characters (全角記号その他) / Chinese (中国語) / Surrogate pairs (サロゲートペア) / Line breaks (改行) / User-defined characters (外字)
 
   This notation can be used alone or in combination. For example, ``${半角英字,5}`` becomes 5 half-width alphabetic characters, and ``${半角数字,2}-${半角数字,4}`` becomes a string in which the parts other than ``-`` are converted.
 
@@ -1573,7 +1573,7 @@ Dates can be written in the following formats.
 - ``yyyyMMddHHmmssSSS``
 - ``yyyy-MM-dd HH:mm:ss.SSS`` (JDBC timestamp escape format)
 
-The milliseconds, or the entire time, can be omitted in the form of trailing zero padding. When milliseconds are omitted, they are treated as 0 milliseconds, and when the entire time is omitted, it is treated as 00:00:00.000. For example, ``20210123123456`` is evaluated as "January 23, 2021, 12:34:56.000".
+The milliseconds, or the entire time part, can be omitted from the end of the value, and the omitted part is filled with zeros. When milliseconds are omitted, they are treated as 0 milliseconds, and when the entire time is omitted, it is treated as 00:00:00.000. For example, ``20210123123456`` is evaluated as "January 23, 2021, 12:34:56.000".
 
 .. important::
 
@@ -1581,7 +1581,7 @@ The milliseconds, or the entire time, can be omitted in the form of trailing zer
 
 How to write null, empty strings, line breaks, and special notation in each format is as follows.
 
-For actual examples, see :ref:`Write special values such as null, empty strings, and line breaks <testdata_examples-special_notation>`.
+For examples, see :ref:`Write special values such as null, empty strings, and line breaks <testdata_examples-special_notation>`.
 
 .. rubric:: For Excel format
 
@@ -1616,7 +1616,7 @@ For actual examples, see :ref:`Write special values such as null, empty strings,
     - The outer quotes are removed, leaving a space
   * - One double quote
     - ``"""`` (enter ``"``, ``"``, and ``"`` in the cell)
-    - Only the one outer layer that encloses the value is removed. Double quotes in the middle of a value can be written as is without escaping; ``"ab"c"`` becomes ``ab"c``
+    - Only the outermost pair of quotes enclosing the value is removed. Double quotes in the middle of a value can be written as is without escaping; ``"ab"c"`` becomes ``ab"c``
   * - ``${systemTime}``, ``${updateTime}``, ``${setUpTime}``
     - ``${systemTime}``
     - Converted only when the value matches exactly
@@ -1630,9 +1630,9 @@ For actual examples, see :ref:`Write special values such as null, empty strings,
     - ``\r`` (CR), a line break in the cell (Alt+Enter, LF)
     - With the default settings, only ``\r`` is converted. If ``\n`` is entered, it is not converted and remains as the two characters, a backslash and ``n``
 
-A line break in a cell (Alt+Enter) is treated as LF. This is a specification of Excel itself and is unrelated to the testing framework; to represent the line break code LF, simply insert a line break in the cell.
+A line break in a cell (Alt+Enter) is treated as LF. This is Excel's own behavior and is unrelated to the testing framework; to represent the line break code LF, simply insert a line break in the cell.
 
-For actual examples, see :ref:`Write special values such as null, empty strings, and line breaks <testdata_examples-special_notation>`.
+For examples, see :ref:`Write special values such as null, empty strings, and line breaks <testdata_examples-special_notation>`.
 
 .. rubric:: For YAML format
 
@@ -1681,9 +1681,9 @@ The rules for quoting values are as described in the YAML format part of :ref:`C
     -
   * - Line break characters
     - ``"\r"`` (CR), ``"\n"`` (LF)
-    - The YAML parser converts them to control characters. A value that contains the two characters backslash and ``r`` (``"\\r"``) cannot be written. In the Excel format, these two characters are normally converted to CR, so a value containing them does not exist in the specification of the testing framework, and it causes an error in the YAML format. However, for the messages for sending synchronous message (``expected_request_header_messages``, ``expected_request_body_messages``, ``response_header_messages``, and ``response_body_messages``), if ``LineSeparatorInterpreter`` is not set in the project's ``messagingTestDataParser``, these two characters are not converted to CR and are read as two characters even in the Excel format, so they can also be written in the YAML format (see :ref:`Line breaks in messages of sending synchronous message <testdata_converter-send_sync_line_separator>`). ``"\\n"`` remains as two characters, as in the Excel format
+    - The YAML parser converts them to control characters. A value that contains the two characters backslash and ``r`` (``"\\r"``) cannot be written. In the Excel format, these two characters are normally converted to CR, so the specification of the testing framework has no value that contains them. Writing such a value in the YAML format causes an error. However, for the messages for sending synchronous message (``expected_request_header_messages``, ``expected_request_body_messages``, ``response_header_messages``, and ``response_body_messages``), if ``LineSeparatorInterpreter`` is not set in the project's ``messagingTestDataParser``, these two characters are not converted to CR and are read as two characters even in the Excel format, so they can also be written in the YAML format (see :ref:`Line breaks in messages for sending synchronous message <testdata_converter-send_sync_line_separator>`). ``"\\n"`` remains as two characters, as in the Excel format
 
-For actual examples, see :ref:`Write special values such as null, empty strings, and line breaks <testdata_examples-special_notation>`.
+For examples, see :ref:`Write special values such as null, empty strings, and line breaks <testdata_examples-special_notation>`.
 
 .. _testdata_notation-comment_and_marker:
 
@@ -1697,19 +1697,19 @@ Data blocks that have column names, such as table data and ``LIST_MAP``, have th
 
 * Marker columns
 
-  If a column name is enclosed in half-width square brackets ``[ ]``, the column is excluded from reading as a "marker column". This is a mechanism for keeping columns placed only for the appearance of test data out of the actual data. This function can be used in data types that have a row of column names.
+  If a column name is enclosed in half-width square brackets ``[ ]``, the column is treated as a "marker column" and is not read. This mechanism keeps columns that are placed only for the appearance of the test data out of the actual data. This function can be used in data types that have a row of column names.
 
 * Empty entries
 
-  An entry that is empty in terms of notation is skipped. An empty string written as ``""`` is a value, and an entry in which all values are ``""`` is not skipped; it is read as an entry in which all columns are empty strings. This omission of empty entries is a different mechanism from the notation that represents blank lines in variable-length files with ``""`` (described above), and differs in that the entry itself of table data or a ``LIST_MAP`` is treated as nonexistent. This judgment is made before marker columns are excluded. Therefore, an entry that has values only in marker columns is not skipped. The values of the other columns are read as usual.
+  An entry in which nothing is written is skipped. An empty string written as ``""`` is a value, and an entry in which all values are ``""`` is not skipped; it is read as an entry in which all columns are empty strings. This omission of empty entries is a different mechanism from the notation that represents blank lines in variable-length files with ``""`` (described above), and differs in that the entry itself of table data or a ``LIST_MAP`` is treated as nonexistent. This judgment is made before marker columns are excluded. Therefore, an entry that has values only in marker columns is not skipped. The values of the other columns are read as usual.
 
-For actual examples, see :ref:`Handle comments, marker columns, and empty entries <testdata_examples-comment_and_marker>`.
+For examples, see :ref:`Handle comments, marker columns, and empty entries <testdata_examples-comment_and_marker>`.
 
 .. rubric:: For Excel format
 
 * Comments
 
-  If the content of a cell starts with ``//``, that cell and the cells to its right are ignored when reading. To skip an entire row as a comment, start the first element with ``//``. For example, as shown below, you can comment the logical names of the table in the row below the header row, and add supplementary notes about a record at the end of the row.
+  If the content of a cell starts with ``//``, that cell and the cells to its right are ignored when reading. To skip an entire row as a comment, start the first cell with ``//``. For example, as shown below, you can write the logical names of the table as a comment in the row below the row of column names, and add supplementary notes about a record as a comment at the end of the row.
 
   .. list-table::
     :class: white-space-normal
@@ -1764,7 +1764,7 @@ For actual examples, see :ref:`Handle comments, marker columns, and empty entrie
 
 * Comments
 
-  ``#`` is used as the comment symbol and can be written either at the beginning or at the end of a line. To make an entire line a comment, write ``#`` at the beginning of the line. Writing ``#`` at the end of a line has the same effect as starting an element other than the first with ``//`` in the Excel format (example: ``NUMBER_COL: "100"  # numeric column``).
+  ``#`` is used as the comment symbol and can be written either at the beginning or at the end of a line. To make an entire line a comment, write ``#`` at the beginning of the line. Writing ``#`` at the end of a line has the same effect as starting a cell other than the first with ``//`` in the Excel format (example: ``NUMBER_COL: "100"  # numeric column``).
 
 * Marker columns
 
@@ -1774,4 +1774,4 @@ For actual examples, see :ref:`Handle comments, marker columns, and empty entrie
 
   An element in ``rows:`` is skipped when it is an empty mapping (``{}``). In rows that are not skipped, omitted keys become null as described above.
 
-For actual examples, see :ref:`Handle comments, marker columns, and empty entries <testdata_examples-comment_and_marker>`.
+For examples, see :ref:`Handle comments, marker columns, and empty entries <testdata_examples-comment_and_marker>`.

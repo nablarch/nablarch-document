@@ -15,11 +15,11 @@ An example of putting test shots, preparation data, and expected values together
 
 Put test shots, preparation data, and expected values together in one data section
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example verifies, with a request unit test, a Nablarch batch application that increments the order detail count of the order header table (``ORDER_HEADER``). One data section contains four data blocks with different purposes: the test shot list, preparation data, expected values, and the expected log. Examples are shown for both Excel format and YAML format.
+This example uses a request unit test to verify a Nablarch batch application that increments the order detail count of the order header table (``ORDER_HEADER``). One data section contains four data blocks with different purposes: the test shot list, preparation data, expected values, and the expected log. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
-An example of the test shot list is shown below. Because there are many columns, the list is split into several parts here. In the actual sheet, write them continuously in one row.
+An example of the test shot list is shown below. Because there are many columns, the list is split into several parts here. In the actual sheet, write them all in a single row.
 
 .. list-table::
   :class: white-space-normal
@@ -140,7 +140,7 @@ An example of the expected log is shown below.
   * - INFO
     - Order ID[10002]
 
-The purpose of a data block is determined by the identifier in its first row. In this example, "LIST_MAP=testShots" is the test shot list, "SETUP_TABLE=ORDER_HEADER" is the preparation data, "EXPECTED_TABLE=ORDER_HEADER" is the expected values, and "LIST_MAP=expectedLog" is the expected log.
+The purpose of a data block is determined by the identifier in its first row. In this example, "LIST_MAP=testShots" indicates the test shot list, "SETUP_TABLE=ORDER_HEADER" the preparation data, "EXPECTED_TABLE=ORDER_HEADER" the expected values, and "LIST_MAP=expectedLog" the expected log.
 
 .. rubric:: For YAML format
 
@@ -191,7 +191,7 @@ The same content written in YAML format is as follows.
           REMARKS: "Bulk purchase"
           UPDATE_DATE: "2010-09-13 12:34:56.0"
 
-The purpose of a data block is determined by the top-level key. In this example, ``id: testShots`` of ``list_maps:`` is the test shot list, ``setup_tables:`` is the preparation data, and ``expected_tables:`` is the expected values. Entries of ``list_maps:`` with any ID, such as the expected log, can also be written side by side in the same file.
+The purpose of a data block is determined by the top-level key. In this example, ``id: testShots`` of ``list_maps:`` indicates the test shot list, ``setup_tables:`` the preparation data, and ``expected_tables:`` the expected values. Entries of ``list_maps:`` with any ID, such as the expected log, can also be written side by side in the same file.
 
 .. _testdata_examples-group_id:
 
@@ -203,7 +203,7 @@ Use different preparation data and expected values for each test shot
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 This example runs two test shots against the order detail table (``ORDER_DETAIL``): a normal order with one detail line and a large order with two detail lines. Examples are shown for both Excel format and YAML format. The values written in the ``setUpTable`` and ``expectedTable`` columns of the test shot list become group IDs, and the data blocks that have those group IDs are used.
 
-In tests of Nablarch batch applications and messaging, for table data blocks, those without a group ID (the default group) are also used. Because this example has no data block without a group ID, the result is as shown in the following table for tests of any processing architecture.
+In tests of Nablarch batch applications and messaging, table data blocks without a group ID (the default group) are also used. Because this example has no data block without a group ID, the following table applies to tests of every processing architecture.
 
 .. list-table::
   :class: white-space-normal
@@ -212,7 +212,7 @@ In tests of Nablarch batch applications and messaging, for table data blocks, th
 
   * - Test shot
     - Value of ``setUpTable``
-    - Data block that is loaded
+    - Data block that is inserted
   * - 1 (normal order)
     - ``case01``
     - ``SETUP_TABLE`` with group ID ``case01``
@@ -346,7 +346,7 @@ An example of the expected values for test shot 2 is shown below.
 
 .. rubric:: For YAML format
 
-Write the group ID with the ``group_id:`` key of each entry.
+Write the group ID in the ``group_id:`` key of each entry.
 
 .. code-block:: yaml
 
@@ -408,7 +408,7 @@ Write the group ID with the ``group_id:`` key of each entry.
 
 Write the test shot list (testShots)
 --------------------------------------------------
-Examples of the test shot list (``testShots``) are shown for each processing architecture. This is one of the data blocks that use the ``LIST_MAP`` data type. Examples of other data blocks that use the same data type are shown later in :ref:`Write LIST_MAP data <testdata_examples-list_map>`. For the specifications of the columns that can be used, see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`.
+Examples of the test shot list (``testShots``) are shown for each processing architecture. This is one of the data blocks that use the ``LIST_MAP`` data type. Examples of other data blocks that use the same data type are shown below in :ref:`Write LIST_MAP data <testdata_examples-list_map>`. For the specifications of the columns that can be used, see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`.
 
 Write the test shot list for a web application
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -448,7 +448,7 @@ An example of the test shot list is shown below.
     - /error
     - context002
 
-Write the request parameters in a ``LIST_MAP`` with the ID ``requestParams`` that has as many rows as there are test shots (see :ref:`Write LIST_MAP data <testdata_examples-list_map>`). Write one ``LIST_MAP`` referenced from the ``context`` column for each test shot. An example of the first one is shown below.
+Write the request parameters in a ``LIST_MAP`` with the ID ``requestParams``, with one row per test shot (see :ref:`Write LIST_MAP data <testdata_examples-list_map>`). Write one ``LIST_MAP`` referenced from the ``context`` column for each test shot. An example of the first one is shown below.
 
 .. list-table::
   :class: white-space-normal
@@ -520,7 +520,7 @@ This example runs two test shots: one that processes only the database and one t
 
 .. rubric:: For Excel format
 
-An example of the test shot list is shown below. Because there are many columns, the list is split into the first half and the second half here. In the actual sheet, write them continuously in one row.
+An example of the test shot list is shown below. Because there are many columns, the list is split into the first half and the second half here. In the actual sheet, write them all in a single row.
 
 .. list-table::
   :class: white-space-normal
@@ -592,11 +592,11 @@ Write it in the ``id: testShots`` entry of ``list_maps:``.
 
 Write the test shot list for messaging
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example verifies sending and receiving of messages. Write the group ID of the request message in the ``expectedMessage`` column and the group ID of the response message in the ``responseMessage`` column. Examples are shown for both Excel format and YAML format.
+This example verifies that messages are sent and received. Write the group ID of the request message in the ``expectedMessage`` column and the group ID of the response message in the ``responseMessage`` column. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
-An example of the test shot list is shown below. Because there are many columns, the list is split into the first half and the second half here. In the actual sheet, write them continuously in one row.
+An example of the test shot list is shown below. Because there are many columns, the list is split into the first half and the second half here. In the actual sheet, write them all in a single row.
 
 .. list-table::
   :class: white-space-normal
@@ -657,7 +657,7 @@ Write it in the ``id: testShots`` entry of ``list_maps:``.
 
 Write the test shot list for entity validation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example verifies the required input check validation. Entity validation is a column system separate from the others and uses ``title``, ``expectedMessageId1``, and ``propertyName1``. Paired with the test shot list, write the input parameters in a ``LIST_MAP`` with the reserved ID ``params``. Make the rows of ``params`` correspond to the rows of the test shot list in the same order, and make the numbers of rows match. Examples are shown for both Excel format and YAML format.
+This example verifies the required input check. Entity validation uses its own set of columns, separate from the others: ``title``, ``expectedMessageId1``, and ``propertyName1``. In addition to the test shot list, write the input parameters in a paired ``LIST_MAP`` with the reserved ID ``params``. Make the rows of ``params`` correspond to the rows of the test shot list in the same order, and make the numbers of rows match. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
@@ -718,7 +718,7 @@ Examples of general-purpose key-value data (``LIST_MAP``) are shown for each pur
 
 Write request parameters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example writes the HTTP request parameters sent to an order search screen. ``requestParams`` is a reserved ID, and the ``LIST_MAP`` with this ID is read as the request parameters. Because its rows correspond to the test shot list row by row, the test shot number and description are written as marker columns (``[no]`` and ``[desc]``) to make the correspondence clear. Examples are shown for both Excel format and YAML format.
+This example writes the HTTP request parameters sent to an order search screen. ``requestParams`` is a reserved ID, and the ``LIST_MAP`` with this ID is read as the request parameters. Because each row corresponds to a row of the test shot list, the test shot number and description are written as marker columns (``[no]`` and ``[desc]``) to make the correspondence clear. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
@@ -778,7 +778,7 @@ Write them in the ``id: requestParams`` entry of ``list_maps:``. Enclose the key
 
 Write the expected log
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example verifies the log output by a batch process. Associate it by writing the ID of this ``LIST_MAP`` in the ``expectedLog`` column of the test shot list. Examples are shown for both Excel format and YAML format.
+This example verifies the log output by a batch process. To associate this ``LIST_MAP`` with the test shot list, write its ID in the ``expectedLog`` column of the test shot list. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
@@ -820,11 +820,11 @@ Write it in the ``id: expectedLog`` entry of ``list_maps:``. ``LIST_MAP`` entrie
 
 Write test data for character types and string lengths
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example writes, for an entity unit test, whether empty input is allowed, the string length, and the allowed character types for each property. Write one row per property, and specify the ID of this ``LIST_MAP`` in the test method. The case where Bean Validation is used is shown here. For the column specifications, see :ref:`Entity Unit Test <entity_unit_test>`. Examples are shown for both Excel format and YAML format.
+For an entity unit test, this example writes whether empty input is allowed, the string length, and the allowed character types for each property. Write one row per property, and specify the ID of this ``LIST_MAP`` in the test method. This example uses Bean Validation. For the column specifications, see :ref:`Entity Unit Test <entity_unit_test>`. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
-An example that contains only the required columns is shown below. Because there are many columns, they are split here into the string length conditions, the half-width character types, and the full-width and other character types. In the actual sheet, write them continuously in one row.
+An example that contains only the required columns is shown below. Because there are many columns, they are split here into the string length conditions, the half-width character types, and the full-width and other character types. In the actual sheet, write them all in a single row.
 
 .. list-table::
   :class: white-space-normal
@@ -924,7 +924,7 @@ An example that contains only the required columns is shown below. Because there
     - x
     - x
 
-Columns with no value, such as ``min`` of ``address``, are also kept as blank cells. For the omitted ``messageIdWhenEmptyInput`` and ``messageIdWhenInvalidLength``, the default values configured in :ref:`Entity Unit Test Settings <entity_unit_test_setting>` are used.
+Columns with no value, such as ``min`` of ``address``, are also included, as blank cells. For the omitted ``messageIdWhenEmptyInput`` and ``messageIdWhenInvalidLength``, the default values configured in :ref:`Entity Unit Test Settings <entity_unit_test_setting>` are used.
 
 .. rubric:: For YAML format
 
@@ -976,7 +976,7 @@ Write it in the ``id: charsetAndLength`` entry of ``list_maps:``. The character 
 
 Write test data for setters and getters
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example writes, for an entity unit test, the value passed to the setter and the expected value obtained from the getter for each property. Write one row per property. For the column specifications, see :ref:`Entity Unit Test <entity_unit_test>`. Examples are shown for both Excel format and YAML format.
+For an entity unit test, this example writes the value passed to the setter and the expected value obtained from the getter for each property. Write one row per property. For the column specifications, see :ref:`Entity Unit Test <entity_unit_test>`. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
@@ -1040,7 +1040,7 @@ This example registers initial data in the member table (``MEMBER``). It covers 
 
 .. rubric:: For Excel format
 
-An example of the preparation data is shown below. Because there are many columns, the data is split into the first half and the second half here. In the actual sheet, write them continuously in one row.
+An example of the preparation data is shown below. Because there are many columns, the data is split into the first half and the second half here. In the actual sheet, write them all in a single row.
 
 .. list-table::
   :class: white-space-normal
@@ -1116,15 +1116,15 @@ Writing an unquoted ``null``, as in the ``SCORE`` column, results in Java null. 
 
 Write expected values (EXPECTED_TABLE and EXPECTED_COMPLETE_TABLE)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example verifies, after a batch process runs, the scores in the member table (``MEMBER``) and the state of the order header table (``ORDER_HEADER``). For the member table, only the columns to be verified are written and compared with ``EXPECTED_TABLE``. For the order header table, the comparison with ``EXPECTED_COMPLETE_TABLE`` also checks that the columns not written contain default values. "Not written" here means that the column name itself is not written. If the column name is written and only the value is left empty, the column is not filled with the default value. Because rows of expected values are matched by primary key, the order in which they are written does not matter, but every row that exists in the table must be written. Examples are shown for both Excel format and YAML format.
+After a batch process runs, this example verifies the scores in the member table (``MEMBER``) and the state of the order header table (``ORDER_HEADER``). For the member table, only the columns to be verified are written and compared with ``EXPECTED_TABLE``. For the order header table, the comparison with ``EXPECTED_COMPLETE_TABLE`` also checks that the columns not written contain default values. "Not written" here means that the column name itself is not written. If the column name is written and only the value is left empty, the column is not filled with the default value. Rows of expected values are matched by primary key, so the order in which they are written does not matter. However, every row that exists in the table must be written. Examples are shown for both Excel format and YAML format.
 
 .. important::
 
-  In Excel format, write ``EXPECTED_TABLE`` and ``EXPECTED_COMPLETE_TABLE`` grouped by data type (see :ref:`Selecting data by group ID <testdata_notation-group_id>`).
+  In Excel format, keep the ``EXPECTED_TABLE`` blocks together and the ``EXPECTED_COMPLETE_TABLE`` blocks together (see :ref:`Selecting data by group ID <testdata_notation-group_id>`).
 
 .. rubric:: For Excel format
 
-An example of expected values that excludes omitted columns from the comparison is shown below.
+An example of expected values in which columns that are not written are excluded from the comparison is shown below.
 
 .. list-table::
   :class: white-space-normal
@@ -1152,7 +1152,7 @@ An example of expected values that excludes omitted columns from the comparison 
     - 42000
     - 2024-04-01 09:00:00.0
 
-An example of expected values that fills omitted columns with default values for the comparison is shown below. Here, the ``UPDATE_DATE`` column is not written in the column name row.
+An example of expected values in which columns that are not written are filled with default values for the comparison is shown below. Here, the ``UPDATE_DATE`` column is not written in the row of column names.
 
 .. list-table::
   :class: white-space-normal
@@ -1207,7 +1207,7 @@ Because ``expected_tables:`` and ``expected_complete_tables:`` are separate top-
 
 Write table data with zero rows
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example runs a batch process with the order header table (``ORDER_HEADER``) emptied, so that there is no data to process, and verifies that the table still has no records after the process. Making the preparation data zero rows empties the table, and making the expected values zero rows verifies that there are no records. Examples are shown for both Excel format and YAML format.
+This example runs a batch process with the order header table (``ORDER_HEADER``) emptied, so that there is no data to process, and verifies that the table still has no records after the process. Preparation data with zero rows empties the table, and expected values with zero rows verify that the table has no records. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
@@ -1239,9 +1239,9 @@ An example of the expected values is shown below.
     - ITEM_COUNT
     - STATUS
 
-Both are written only up to the column name row, with no data rows.
+Both are written only up to the row of column names, with no data rows.
 
-If no column name is written at all, place a single marker column in the column name row. The following example uses ``[EMPTY]``. Any name can be used as long as it is enclosed in half-width square brackets.
+To write no column names at all, place a single marker column in the row of column names. The following example uses ``[EMPTY]``. Any name can be used as long as it is enclosed in half-width square brackets.
 
 .. list-table::
   :class: white-space-normal
@@ -1271,7 +1271,7 @@ Write an empty array in ``rows:``.
 
 Write test data for numbering
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-For a process that uses table numbering, write the preparation data and expected values of the numbering table, and the expected values of the business table in which the numbered value is registered. Here, an example that tests numbering for the numbering target ID ``1101`` is shown. Examples are shown for both Excel format and YAML format.
+For a process that uses table numbering, write the preparation data and expected values of the numbering table, and the expected values of the business table in which the numbered value is registered. This example tests numbering for the numbering target ID ``1101``. Examples are shown for both Excel format and YAML format.
 
 .. tip::
 
@@ -1353,7 +1353,7 @@ Write file data
 --------------------------------------------------
 Examples of test data for fixed-length files and variable-length files are shown for each purpose. For the notation specifications, see :ref:`Write file data <testdata_notation-file_data>`.
 
-In Excel format, write the record type in the first element of the record type row and the field names in the subsequent elements. The correspondence between the Excel format rows and the YAML format keys that express the same content is as follows.
+In Excel format, write the record type in the first cell of the record type row and the field names in the subsequent cells. The correspondence between the Excel format rows and the YAML format keys that express the same content is as follows.
 
 .. list-table::
   :class: white-space-normal
@@ -1377,7 +1377,7 @@ This example verifies a batch process that reads and processes a fixed-length in
 
 .. rubric:: For Excel format
 
-An example of the input file is shown below. Leave the first element of each data row empty.
+An example of the input file is shown below. Leave the first cell of each data row empty.
 
 .. list-table::
   :class: white-space-normal
@@ -1538,11 +1538,11 @@ This example handles a transfer request file in which header records and data re
 
 .. important::
 
-  Within the data block of one fixed-length file, make the record lengths of all record layouts the same. In this example, FILLER is placed in the header record so that the total field length is 40 bytes.
+  Within the data block of a fixed-length file, all record layouts must have the same record length. In this example, FILLER is placed in the header record so that the total field length is 40 bytes.
 
 .. rubric:: For Excel format
 
-An example of the input file is shown below. When a new record type row is written after the data rows, the rows from there are treated as the next record layout.
+An example of the input file is shown below. When a new record type row is written after the data rows, the rows that follow are treated as the next record layout.
 
 .. list-table::
   :class: white-space-normal
@@ -1713,7 +1713,7 @@ An example of the input file is shown below. Enter the tab character in the cell
 
 .. rubric:: For YAML format
 
-Write the tab character as ``"\\t"``. In YAML, ``"\t"`` becomes an actual tab character, so escape the backslash. Similarly, if ``record-separator`` is written as ``"\r\n"``, it becomes actual control characters, the value is removed, and the separator is lost. Because no error occurs in this case, specify the line break code with a symbol such as ``CRLF``.
+Write the tab character as ``"\\t"``. In YAML, ``"\t"`` becomes an actual tab character, so escape the backslash. Similarly, if ``record-separator`` is written as ``"\r\n"``, it becomes actual control characters; the value is then removed, and the separator is lost. No error occurs in this case, so specify the line break code with a symbol such as ``CRLF``.
 
 .. code-block:: yaml
 
@@ -1741,7 +1741,7 @@ This example shows a CSV file in which a field value itself contains a comma. Wh
 
 .. rubric:: For Excel format
 
-An example of the expected values is shown below. Only one character can be specified for ``quoting-delimiter``. To specify a single double quote character, write ``"""`` in the cell. Because one outer layer of double quotes written in a cell is removed when it is read, writing only the single character ``"`` causes an error when it is read.
+An example of the expected values is shown below. Only one character can be specified for ``quoting-delimiter``. To specify a single double quote character, write ``"""`` in the cell. Because the outermost pair of double quotes in a cell is removed when the cell is read, writing only the single character ``"`` causes an error.
 
 .. list-table::
   :class: white-space-normal
@@ -1775,7 +1775,7 @@ An example of the expected values is shown below. Only one character can be spec
 
 .. rubric:: For YAML format
 
-Write ``"\""`` for ``quoting-delimiter``. Do not add double quotes to the value itself. In Excel format, one outer layer of double quotes written in a cell is removed when it is read, but this removal is not performed in YAML format, so write the value without the enclosing quotes.
+Write ``"\""`` for ``quoting-delimiter``. Do not add an extra pair of enclosing double quotes to the value. In Excel format, the outermost pair of double quotes in a cell is removed when the cell is read, but YAML format does not perform this removal, so write the value without the enclosing quotes.
 
 .. code-block:: yaml
 
@@ -1892,11 +1892,11 @@ Write the entry without a group ID and the entry with a group ID side by side in
 
 Write an empty file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example represents an empty file of 0 bytes. Write it as a data block that has no record definition. Examples are shown for both Excel format and YAML format.
+This example represents an empty (0-byte) file. Write it as a data block that has no record definition. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
-Following the "SETUP_FIXED=input/empty.dat" row, write only the directive row "text-encoding | MS932", and write nothing from the record definition onward.
+Following the "SETUP_FIXED=input/empty.dat" row, write only a directive row with ``text-encoding`` in the first cell and ``MS932`` in the second, and write nothing from the record definition onward.
 
 .. rubric:: For YAML format
 
@@ -1919,11 +1919,11 @@ Examples of test data for request messages and response messages are shown for e
 
 Write request messages and response messages
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example writes, for a test of receiving synchronous message, the request message to be received and the expected values of the response message to it. The identifiers of the ``MESSAGE`` data type are fixed: use ``setUpMessages`` for request messages and ``expectedMessages`` for the expected values of response messages. Add directives and the framework control header that are common to the entire message to the request message. Examples are shown for both Excel format and YAML format.
+For a test of receiving synchronous message, this example writes the request message to be received and the expected values of the response message to it. The identifiers of the ``MESSAGE`` data type are fixed: use ``setUpMessages`` for request messages and ``expectedMessages`` for the expected values of response messages. To the request message, add the directives and the framework control header that are common to the entire message. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
-An example of the request message is shown below. The first element of the message body is a label column, and by convention ``no`` is written in the field name row.
+An example of the request message is shown below. The first cell of each row of the message body is a label column, and by convention ``no`` is written in the field name row.
 
 .. list-table::
   :class: white-space-normal
@@ -2001,7 +2001,7 @@ Write the expected values of the response message in the same format.
 
 .. rubric:: For YAML format
 
-Write an entry for each message under ``messages:``, the directives in ``directives:``, and the framework control header in ``fw_header:``. Do not place a label column like that of Excel format in ``rows:``.
+Write an entry for each message under ``messages:``, the directives in ``directives:``, and the framework control header in ``fw_header:``. Unlike Excel format, do not place a label column in ``rows:``.
 
 .. code-block:: yaml
 
@@ -2034,7 +2034,7 @@ Write an entry for each message under ``messages:``, the directives in ``directi
 
 Write JSON and XML messages
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example writes JSON and XML messages for a test of receiving synchronous message. Unlike fixed-length messages, the message length changes for each test shot, so specify ``"-"`` for the field length of the message body. If writing the message in one field reduces readability, split the message into multiple fields (any field names can be used). Examples are shown for both Excel format and YAML format.
+For a test of receiving synchronous message, this example writes JSON and XML messages. Unlike fixed-length messages, the message length changes for each test shot, so specify ``"-"`` for the field length of the message body. If writing the message in one field reduces readability, split the message into multiple fields (any field names can be used). Examples are shown for both Excel format and YAML format.
 
 .. important::
 
@@ -2120,11 +2120,11 @@ Write the expected values of the response message in the same format.
 
 .. tip::
 
-  In a field whose field length is ``"-"``, line breaks contained in the value and the whitespace before and after them are removed. A long message can be wrapped for readability with line breaks within the cell (Alt+Enter). Because the table above cannot show line breaks within a cell, it is shown packed into one line.
+  In a field whose field length is ``"-"``, line breaks contained in the value and the whitespace before and after them are removed. A long message can be wrapped for readability with line breaks within the cell (Alt+Enter). Because the table above cannot show line breaks within a cell, the value is shown on a single line.
 
 .. rubric:: For YAML format
 
-Write ``"-"`` as a string for ``length``. Without quotes, it has a meaning in YAML syntax, so always enclose it in double quotes.
+Write ``"-"`` as a string for ``length``. Unquoted, ``-`` has a special meaning in YAML syntax, so always enclose it in double quotes.
 
 .. code-block:: yaml
 
@@ -2162,11 +2162,11 @@ Write ``"-"`` as a string for ``length``. Without quotes, it has a meaning in YA
 
 Write the expected values of request messages for sending synchronous message
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example verifies, in a request unit test of a Nablarch batch application, that the header of the request message sent is as expected. The group ID written in the ``expectedMessage`` column of the test shot list is associated with the data block of the expected values of the request message. Examples are shown for both Excel format and YAML format.
+In a request unit test of a Nablarch batch application, this example verifies that the header of the request message sent is as expected. The group ID written in the ``expectedMessage`` column of the test shot list is associated with the data block of the expected values of the request message. Examples are shown for both Excel format and YAML format.
 
 .. important::
 
-  Make the number of data records in the request message header and the request message body the same.
+  The request message header and the request message body must have the same number of data records.
 
 .. rubric:: For Excel format
 
@@ -2192,7 +2192,7 @@ For an example of the test shot list, see :ref:`Write the test shot list (testSh
 
 .. rubric:: For YAML format
 
-In the entry of ``expected_request_header_messages:``, write ``group_id:`` and the request ID (``id:``). The value of ``group_id:`` corresponds to the ``expectedMessage`` column of the test shot list. ``record_type:`` takes the first element of the field name row in Excel format as is. For the four data types used for sending synchronous message, the written value becomes the record type as is, so write ``"no"`` to match Excel format, in which ``no`` is written by convention (see :ref:`Write messaging data <testdata_notation-messaging_data>`).
+In the entry of ``expected_request_header_messages:``, write ``group_id:`` and the request ID (``id:``). The value of ``group_id:`` corresponds to the ``expectedMessage`` column of the test shot list. ``record_type:`` holds the same value as the first cell of the field name row in Excel format. For the four data types used for sending synchronous message, the written value becomes the record type as is, so write ``"no"`` to match Excel format, in which ``no`` is written by convention (see :ref:`Write messaging data <testdata_notation-messaging_data>`).
 
 .. code-block:: yaml
 
@@ -2212,7 +2212,7 @@ In the entry of ``expected_request_header_messages:``, write ``group_id:`` and t
 
 Place response messages for sending synchronous message
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example places, in a subfunction unit test of sending synchronous message, the response message returned by the mockup class in a fixed location for each request ID. The location is the base directory set with the key ``sendSyncTestData`` in the component configuration file. Under it, place a data container with the same name as the request ID, and write the data block of the response message in the data section named ``message`` in that container. Here, using the response message body as an example, examples are shown for both Excel format and YAML format.
+In a subfunction unit test of sending synchronous message, this example places the response message returned by the mockup class in a fixed location for each request ID. The location is the base directory set with the key ``sendSyncTestData`` in the component configuration file. Under it, place a data container with the same name as the request ID, and write the data block of the response message in the data section named ``message`` in that container. The response message body is used as the example here, and examples are shown for both Excel format and YAML format.
 
 .. important::
 
@@ -2254,7 +2254,7 @@ Write it in the ``message`` sheet of ``REQ001.xls`` under ``sendSyncTestData``. 
 
 .. rubric:: For YAML format
 
-Write it in ``REQ001/message.yaml`` under ``sendSyncTestData`` as an entry of ``response_body_messages:``. Write the request ID in ``id:``. No field corresponding to the label column of Excel format is placed, and the serial numbers are assigned automatically from the order in which ``rows:`` are written.
+Write it in ``REQ001/message.yaml`` under ``sendSyncTestData`` as an entry of ``response_body_messages:``. Write the request ID in ``id:``. Do not place a field for the Excel format label column; the serial numbers are assigned automatically in the order in which the rows are written in ``rows:``.
 
 .. code-block:: yaml
 
@@ -2272,7 +2272,7 @@ Write it in ``REQ001/message.yaml`` under ``sendSyncTestData`` as an entry of ``
 
 Write the expected values of request messages for sending asynchronous message
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example verifies, in a request unit test of sending asynchronous message, that the request message sent is as expected. Because there is no response message, ``responseMessage`` of the test shot list and the data blocks of response messages (``RESPONSE_HEADER_MESSAGES`` and ``RESPONSE_BODY_MESSAGES``) are not written. Add the ``messageRequestId`` column, which passes the request ID of the message, to the test shot list, and associate it with the expected values of the request message by the group ID written in ``expectedMessage``. Write the expected values of the request message for both the header and the body. For how to write them, see :ref:`Performing Request Unit Tests (Nablarch Batch Application) <request_unit_test_batch>`. Examples are shown for both Excel format and YAML format.
+In a request unit test of sending asynchronous message, this example verifies that the request message sent is as expected. Because there is no response message, ``responseMessage`` of the test shot list and the data blocks of response messages (``RESPONSE_HEADER_MESSAGES`` and ``RESPONSE_BODY_MESSAGES``) are not written. Add the ``messageRequestId`` column, which passes the request ID of the message, to the test shot list, and associate it with the expected values of the request message by the group ID written in ``expectedMessage``. Write the expected values of the request message for both the header and the body. For how to write them, see :ref:`Performing Request Unit Tests (Nablarch Batch Application) <request_unit_test_batch>`. Examples are shown for both Excel format and YAML format.
 
 .. tip::
 
@@ -2430,7 +2430,7 @@ Examples of values that use special notations are shown below. For the notation 
 
 Write dates, the system date and time, and NULL
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example writes dates, timestamps, NULL, and the system date and time in the expected values of the schedule table (``SCHEDULE``). ``${systemTime}`` is converted into the system date and time, ``${updateTime}``, as its alias, is converted in the same way, and ``${setUpTime}`` is converted into the fixed value written in the component configuration file. Examples are shown for both Excel format and YAML format.
+This example writes dates, timestamps, NULL, and the system date and time in the expected values of the schedule table (``SCHEDULE``). ``${systemTime}`` is converted into the system date and time, and ``${updateTime}``, an alias of it, is converted in the same way. ``${setUpTime}`` is converted into the fixed value written in the component configuration file. Examples are shown for both Excel format and YAML format.
 
 .. important::
 
@@ -2556,7 +2556,7 @@ For a record in which all fields are empty strings, write ``""`` in any one of t
     -
     -
 
-The file written from this test data has ``001,山田太郎,5000`` followed by a ``,,`` row that consists only of separators, not an empty line. A line with nothing written occurs only for a file with a single field.
+The file written from this test data contains ``001,山田太郎,5000`` followed by a ``,,`` line that consists only of separators; it is not an empty line. A line with nothing written appears only in a file with a single field.
 
 .. rubric:: For YAML format
 
@@ -2604,15 +2604,15 @@ For a record in which all fields are empty strings, set all values in ``rows:`` 
             - ["001", "山田太郎", "5000"]
             - ["", "", ""]
 
-As in Excel format, the file written has a ``,,`` row.
+As in Excel format, the resulting file contains a ``,,`` line.
 
 Write spaces and double quotes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example writes a single half-width space and a single double quote in the expected values of the item table (``ITEM``). It makes it possible to distinguish in the test data whether a value is blank or a half-width space. Examples are shown for both Excel format and YAML format.
+This example writes a single half-width space and a single double quote in the expected values of the item table (``ITEM``). This lets the test data distinguish between an empty value and a half-width space. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
-An example of the expected values is shown below. When a value is enclosed in double quotes, only the outer layer is removed.
+An example of the expected values is shown below. When a value is enclosed in double quotes, only the outermost pair is removed.
 
 .. list-table::
   :class: white-space-normal
@@ -2680,9 +2680,9 @@ In ``rows:`` of ``setup_tables:``, write the same values as in Excel format encl
         - FILE_ID: "002"
           FILE_DATA: "${binaryFile:testdata.bin}"
 
-Write amplified strings
+Generate strings of a specified length
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example uses ``${character type,number of characters}`` to generate values that fill the maximum number of digits in the preparation data of the member table (``MEMBER``). When the value itself has no meaning and only the number of digits needs to be satisfied, there is no need to line up actual characters. It can also be used for part of a string, as in ``${半角数字,3}-${半角数字,4}``. Examples are shown for both Excel format and YAML format.
+This example uses ``${character type,number of characters}`` to generate values that fill the maximum number of digits in the preparation data of the member table (``MEMBER``). When the value itself has no meaning and only the number of digits needs to be filled, you do not need to type out the actual characters. It can also be used for part of a string, as in ``${半角数字,3}-${半角数字,4}``. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
@@ -2722,7 +2722,7 @@ In ``rows:`` of ``setup_tables:``, write the same values as in Excel format encl
 
 Specify an upload file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example specifies, in a request unit test of a file upload screen, an image file placed in advance with ``${attach:file path}``. Write it in a value of the request parameters (``requestParams``). Write the file path as a path relative to the current directory at test execution (the project root directory). Examples are shown for both Excel format and YAML format.
+In a request unit test of a file upload screen, this example uses ``${attach:file path}`` to specify an image file that has been placed in advance. Write it in a value of the request parameters (``requestParams``). Write the file path as a path relative to the current directory when the test runs (the project root directory). Examples are shown for both Excel format and YAML format.
 
 When uploading a fixed-length file or a CSV file, you can write the content of the file in the test data instead of placing the file. For details, see :ref:`Prepare upload files <request_unit_test_web-upload_file>`.
 
@@ -2762,15 +2762,15 @@ In the ``id: requestParams`` entry of ``list_maps:``, write the same values as i
 
 Handle comments, marker columns, and empty entries
 --------------------------------------------------------
-Examples of notations that leave supplementary information in test data and of entries that are excluded from reading are shown below. For the notation specifications, see :ref:`Handle comments, marker columns, and empty entries <testdata_notation-comment_and_marker>`.
+Examples of notations for leaving supplementary information in test data, and of entries that are skipped when the data is read, are shown below. For the notation specifications, see :ref:`Handle comments, marker columns, and empty entries <testdata_notation-comment_and_marker>`.
 
 Write comments and marker columns
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-This example leaves supplementary information for readers of the test data with comments and marker columns. Both are excluded from reading, so they do not affect the actual data. Examples are shown for both Excel format and YAML format.
+This example uses comments and marker columns to leave supplementary information for readers of the test data. Both are ignored when the data is read, so they do not affect the actual data. Examples are shown for both Excel format and YAML format.
 
 .. rubric:: For Excel format
 
-An example of the preparation data is shown below. A row whose first element starts with ``//`` is skipped entirely. If an element other than the first element of a row starts with ``//``, that element and the following elements are discarded. ``[no]`` and ``[desc]``, enclosed in half-width square brackets, are marker columns and are excluded from registration in the database.
+An example of the preparation data is shown below. A row whose first cell starts with ``//`` is skipped entirely. If a cell other than the first cell of a row starts with ``//``, that cell and the following cells are discarded. ``[no]`` and ``[desc]``, enclosed in half-width square brackets, are marker columns and are not registered in the database.
 
 .. list-table::
   :class: white-space-normal
@@ -2855,7 +2855,7 @@ An example of the preparation data is shown below.
 
 .. rubric:: For YAML format
 
-In YAML format, there is little occasion to write empty entries in ``rows:``. Blank lines inserted as separators are ignored by the YAML syntax.
+In YAML format, there is rarely a need to write empty entries in ``rows:``. Blank lines inserted as separators are ignored syntactically in YAML.
 
 .. code-block:: yaml
 
