@@ -48,7 +48,7 @@ The following two schemas are required to use the Master Data Recovery Function.
 
 How to use
 --------------------------------------------------
-The Master Data Recovery Function is enabled when all three of the following are performed: creating the backup schema, registering the watched tables, and configuring SQL log output. Suppressing the analysis of table dependencies is performed only when necessary.
+The Master Data Recovery Function is enabled when all three of the following are performed: creating the backup schema, registering the watched tables, and configuring SQL log output. Suppress the analysis of table dependencies only if necessary.
 
 .. _master_data_restore-backup_schema:
 
@@ -58,7 +58,7 @@ Create the backup schema. Create the same tables as in the automated test schema
 
 .. tip::
 
-  It is not necessary to create all tables in the backup schema. Only the tables registered as watched tables need to exist (other tables may also exist without problems). However, when the backup schema is also populated with the :ref:`Master Data Input Tool <master_data_tool>`, all tables described in the master data file to be inserted are required in the backup schema. This is because the tool copies all tables described in the master data file to the backup schema.
+  It is not necessary to create all tables in the backup schema. Only the tables registered as watched tables need to exist (other tables may also exist without problems). However, when the backup schema is also populated with the :ref:`Master Data Input Tool <master_data_tool>`, all tables written in the master data file to be inserted are required in the backup schema. This is because the tool copies all tables written in the master data file to the backup schema.
 
 .. _master_data_restore-watched_tables:
 
@@ -81,7 +81,7 @@ Register the master data restoration class :java:extdoc:`MasterDataRestorer <nab
     - Names of the tables to be watched. Specify them as a list
     - Not applicable
 
-In addition, add the registered master data restoration class to the list of test event listeners (``testEventListeners``). This is because the end of a test method is notified only to the classes registered in this list. An example is shown below.
+In addition, add the registered master data restoration class to the list of test event listeners (``testEventListeners``). This is because only the classes registered in this list are notified when a test method ends. An example is shown below.
 
 .. code-block:: xml
 
@@ -163,7 +163,7 @@ Suppress the analysis of table dependencies
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 When restoring data to tables with foreign keys, the restoration must take parent-child relationships into account. For this reason, by default, table dependencies are analyzed using JDBC functions, and deletion is performed starting from child tables and insertion starting from parent tables.
 
-However, in a project with a huge number of tables, test execution time may become long due to the time required to analyze dependencies. To avoid this, a behavior is also provided that does not analyze dependencies and performs deletion and insertion of tables based on the order listed in :ref:`Register the watched tables <master_data_restore-watched_tables>`. To restore master data based on the listed order, add the following setting to the environment configuration file.
+However, in a project with a huge number of tables, test execution time may become long due to the time required to analyze dependencies. To avoid this, an option is also provided that skips the dependency analysis and deletes and inserts tables in the order listed in :ref:`Register the watched tables <master_data_restore-watched_tables>`. To restore master data based on the listed order, add the following setting to the environment configuration file.
 
 .. code-block:: properties
 
@@ -173,4 +173,4 @@ However, in a project with a huge number of tables, test execution time may beco
 
   With this setting, tables are inserted in the order listed in ``tablesTobeWatched`` and deleted in the reverse order. When restoring tables with foreign keys, list them so that parent tables come before child tables.
 
-  This setting applies to all analyses of table dependencies performed by the testing framework. Not only the restoration of master data, but also the order of inserting preparation data and of inserting with :ref:`master_data_tool` is determined based on the listed order of tables.
+  This setting applies to all analyses of table dependencies performed by the testing framework. The listed order of tables then determines the order not only for restoring master data but also for inserting preparation data and for inserting data with :ref:`master_data_tool`.

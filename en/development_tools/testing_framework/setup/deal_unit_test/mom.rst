@@ -9,14 +9,14 @@ Subfunction Unit Test Settings (Messaging with MOM)
 
 Function overview
 --------------------------------------------------
-Subfunction unit tests that use sending synchronous message are performed without preparing a queue. Register a mockup class that creates and returns response messages from the content described in the test data, with the same component name as the production messaging provider, to replace the processing that connects to the queue. For how to implement tests, see :ref:`Subfunction Unit Test (Messaging with MOM) <deal_unit_test_mom>`.
+Subfunction unit tests that use sending synchronous message are performed without preparing a queue. Register a mockup class that creates and returns response messages from the content written in the test data, with the same component name as the production messaging provider, to replace the processing that connects to the queue. For how to implement tests, see :ref:`Subfunction Unit Test (Messaging with MOM) <deal_unit_test_mom>`.
 
 How to use
 --------------------------------------------------
 
 Register the mockup class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In subfunction unit tests that use sending synchronous message, use the mockup class :java:extdoc:`MockMessagingProvider <nablarch.test.core.messaging.MockMessagingProvider>` provided by the testing framework. When this class is used, queues are not accessed, and response messages are created from the content described in the test data and returned. Register it in the component configuration file as follows.
+In subfunction unit tests that use sending synchronous message, use the mockup class :java:extdoc:`MockMessagingProvider <nablarch.test.core.messaging.MockMessagingProvider>` provided by the testing framework. When this class is used, queues are not accessed, and response messages are created from the content written in the test data and returned. Register it in the component configuration file as follows.
 
 .. code-block:: xml
 
@@ -26,7 +26,7 @@ In subfunction unit tests that use sending synchronous message, use the mockup c
 
 For the component name, use the name specified in ``messageSender.<request ID>.messagingProviderName`` of the environment configuration file. If there are no settings for each request ID, use the name specified in ``messageSender.DEFAULT.messagingProviderName``. By registering it with the same name as in the production component configuration file, it is replaced with the mockup class.
 
-Since this setting is required only for subfunction unit tests, describe it in the component configuration file for testing. For how to switch configuration files for each environment, see :ref:`How to switch components in each environment (how to switch to mock) <how_to_change_componet_define>`.
+Since this setting is required only for subfunction unit tests, write it in the component configuration file for testing. For how to switch configuration files for each environment, see :ref:`How to switch components in each environment (how to switch to mock) <how_to_change_componet_define>`.
 
 .. important::
 
@@ -60,7 +60,7 @@ Since this setting is required only for subfunction unit tests, describe it in t
 
 The test data of response messages is not read unless both the base directory and the component that parses test data are configured. See :ref:`Configure reading of test data for sending synchronous message and HTTP send message <deal_unit_test_setting_mom-send_sync_test_data>`.
 
-For the message format and how to describe the data, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
+For the message format and how to write the data, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
 
 .. _deal_unit_test_setting_mom-send_sync_test_data:
 

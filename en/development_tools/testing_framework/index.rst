@@ -4,7 +4,7 @@ The testing framework is a JUnit-based framework that provides functions to supp
 
 This guide consists of the following four parts.
 
-:doc:`about/index` describes the premises, such as the types of tests and the architecture, that are common to architects, who set up and configure the testing framework, and application programmers, who implement tests. Regardless of your role, read this page first.
+:doc:`about/index` describes the basics common to both architects (who set up and configure the testing framework) and application programmers (who implement tests), such as the types of tests and the architecture. Read this page first, whatever your role.
 
 :doc:`setup/index` describes the setup and configuration performed by architects.
 

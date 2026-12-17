@@ -1,7 +1,7 @@
 .. _testdata_setting:
 
-Test Data Settings (Format, Location, and Omitting Descriptions)
-==================================================================
+Test Data Settings (Format, Location, and Omitted Values)
+==========================================================
 
 .. contents:: Table of contents
   :depth: 3
@@ -9,7 +9,7 @@ Test Data Settings (Format, Location, and Omitting Descriptions)
 
 Function overview
 --------------------------------------------------
-Test data settings are settings related to the format and location of test data and to omitting descriptions, and are common regardless of the type of test. No settings are required if you use the default, in which test data in Excel format is placed under ``src/test/java``.
+Test data settings are settings related to the format and location of test data and to omitted values, and are common regardless of the type of test. No settings are required if you use the default, in which test data in Excel format is placed under ``src/test/java``.
 
 How to use
 --------------------------------------------------
@@ -31,12 +31,12 @@ When writing in YAML format, add ``nablarch-testing-yaml`` to the dependencies. 
     <scope>test</scope>
   </dependency>
 
-In addition, replace the component ``testDataParser``, which parses test data, with :java:extdoc:`YamlTestDataParser <nablarch.test.core.reader.YamlTestDataParser>`. The default settings ``nablarch/test/test-data.xml`` imported by the :ref:`component configuration file for testing <testing_framework_introduction-test_component_config>` import ``nablarch/test/test-data-interpreter.xml``. Five classes that interpret special notations (Interpreters) are defined in this file. In YAML format, specify only the following two of them in ``interpreters``.
+In addition, replace the component ``testDataParser``, which parses test data, with :java:extdoc:`YamlTestDataParser <nablarch.test.core.reader.YamlTestDataParser>`. The default settings ``nablarch/test/test-data.xml`` imported by the :ref:`component configuration file for testing <testing_framework_introduction-test_component_config>` import ``nablarch/test/test-data-interpreter.xml``. Five classes that interpret special notations (Interpreters) are defined in this file. In YAML format, specify only two of them, listed below, in ``interpreters``.
 
 Since ``testDataParser`` is a single component, test data in Excel format and in YAML format cannot be mixed in one project. Convert existing test data in Excel format to YAML format with the :ref:`Test Data Conversion Tool <testdata_converter>`.
 
-- ``dateTimeInterpreter`` … Converts ``${systemTime}``, ``${updateTime}``, and ``${setUpTime}`` to a date and time
-- ``compositeInterpreter`` … Converts ``${character type,number of characters}`` to a string of that character type
+- ``dateTimeInterpreter``: Converts ``${systemTime}``, ``${updateTime}``, and ``${setUpTime}`` to a date and time
+- ``compositeInterpreter``: Converts ``${character type,number of characters}`` to a string of that character type
 
 Specify ``dateTimeInterpreter`` and then ``compositeInterpreter`` in ``interpreters``, in this order.
 
@@ -87,7 +87,7 @@ Multiple locations can be specified separated by semicolons (``;``).
 
 Change the default values of omitted table columns
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-When the description of a column is omitted in database preparation data or in ``EXPECTED_COMPLETE_TABLE``, the column is treated as having a default value according to its column type (see :ref:`Omit columns <testdata_notation-column_omission>`). These default values can be changed with :java:extdoc:`BasicDefaultValues <nablarch.test.core.db.BasicDefaultValues>`. Specify it in the ``defaultValues`` property of the component that parses test data.
+When a column is omitted in database preparation data or in ``EXPECTED_COMPLETE_TABLE``, the column is treated as having a default value according to its column type (see :ref:`Omit columns <testdata_notation-column_omission>`). These default values can be changed with :java:extdoc:`BasicDefaultValues <nablarch.test.core.db.BasicDefaultValues>`. Specify it in the ``defaultValues`` property of the component that parses test data.
 
 .. list-table::
   :class: white-space-normal
@@ -130,7 +130,7 @@ An example is shown below.
 
 Configure the default values of directives
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If the file directives are standardized to some extent within the system, the same directives are described repeatedly in each file data block. By registering default values in map format in the component configuration file, this description can be omitted. In the ``name`` attribute of the map, specify the following name according to the type of file to which the default values are applied.
+If the file directives are standardized to some extent within the system, the same directives have to be written repeatedly in each file data block. Registering default values in map format in the component configuration file lets you omit them. In the ``name`` attribute of the map, specify the following name according to the type of file to which the default values are applied.
 
 .. list-table::
   :class: white-space-normal
@@ -166,7 +166,7 @@ An example is shown below.
     <entry key="record-separator" value="CRLF"/>
   </map>
 
-The common default values are applied first, and the default values for each file type are applied after that. If the same directive is set in both, the setting for the file type takes effect. Directives described in an individual file data block take precedence over any default value.
+The common default values are applied first, and the default values for each file type are applied after that. If the same directive is set in both, the setting for the file type takes effect. Directives written in an individual file data block take precedence over any default value.
 
 The directive keys that can be specified are determined for each file type, and specifying any other key name results in an error. Since ``defaultDirectives`` is applied to both fixed-length files and variable-length files, set only keys that are valid for both types as common default values. If a key that exists for only one of the types is set, an error occurs when test data of the other type is read. For the list of directive keys, see :ref:`Write file data <testdata_notation-file_data>`.
 
@@ -174,13 +174,13 @@ The directive keys that can be specified are determined for each file type, and 
 
 Register field data types for testing unsigned and signed numbers
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-For fields of a fixed-length file whose field data type is unsigned number (符号無数値, type symbol ``X9``) or signed number (符号付数値, type symbol ``SX9``), describe the representation in the fixed-length file, including padding characters and signs, in the test data as it is. For how to describe them, see :ref:`Write file data <testdata_notation-file_data>`.
+For fields of a fixed-length file whose field data type is unsigned number (符号無数値, type symbol ``X9``) or signed number (符号付数値, type symbol ``SX9``), write the value in the test data exactly as it appears in the fixed-length file, including padding characters and signs. For how to write them, see :ref:`Write file data <testdata_notation-file_data>`.
 
-To use the description in the test data as it is, register field data types for testing. If a field data type whose name is the type symbol prefixed with ``TEST_`` is registered, the testing framework uses that type instead of the original type. When :java:extdoc:`StringDataType <nablarch.test.core.file.StringDataType>` is assigned to ``TEST_X9`` and ``TEST_SX9``, the description in the test data is input and output as it is, without conversion as a number.
+To use the values written in the test data as is, register field data types for testing. If a field data type whose name is the type symbol prefixed with ``TEST_`` is registered, the testing framework uses that type instead of the original type. When :java:extdoc:`StringDataType <nablarch.test.core.file.StringDataType>` is assigned to ``TEST_X9`` and ``TEST_SX9``, the values written in the test data are read and written as is, without numeric conversion.
 
 .. important::
 
-  When ``convertorTable`` is configured, the field data type mapping table is replaced with the content specified here. If only the field data types for testing are described, the other field data types can no longer be used, so also describe the content of the default mapping table.
+  When ``convertorTable`` is configured, the field data type mapping table is replaced with the content specified here. If only the field data types for testing are written, the other field data types can no longer be used, so also include the content of the default mapping table.
 
 .. code-block:: xml
 
@@ -220,9 +220,9 @@ Expansion example
 
 Implement test data conversion processing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-By default, values described in the test data of a message are only converted to byte strings with the encoding specified in the test data directive ``text-encoding``. For example, if URL-encoded data is received from an external system, URL-encoded values would have to be described in the test data, which is not practical in terms of readability, maintainability, and work efficiency. The testing framework provides a means to apply routine conversion processing to the test data that has been read.
+By default, values written in the test data of a message are only converted to byte strings with the encoding specified in the test data directive ``text-encoding``. For example, if URL-encoded data is received from an external system, URL-encoded values would have to be written in the test data, which is not practical in terms of readability, maintainability, and work efficiency. The testing framework provides a means to apply routine conversion processing to the test data that has been read.
 
-To extend it, implement :java:extdoc:`TestDataConverter <nablarch.test.core.file.TestDataConverter>`. The architect prepares one for each data format, such as XML or JSON, as needed. Implement the following two methods.
+To add conversion processing, implement :java:extdoc:`TestDataConverter <nablarch.test.core.file.TestDataConverter>`. The architect prepares one for each data format, such as XML or JSON, as needed. Implement the following two methods.
 
 .. list-table::
   :class: white-space-normal
@@ -232,7 +232,7 @@ To extend it, implement :java:extdoc:`TestDataConverter <nablarch.test.core.file
   * - Method
     - What to implement
   * - ``convertData``
-    - Converts the data described in the test data to an arbitrary value
+    - Converts the data written in the test data to an arbitrary value
   * - ``createDefinition``
     - Dynamically generates the layout definition corresponding to the converted data
 
@@ -244,7 +244,7 @@ Register the implemented class in the component configuration file for testing w
   <component name="TestDataConverter_FormUrlEncoded"
              class="please.change.me.test.core.file.FormUrlEncodedTestDataConverter"/>
 
-The registered converter is applied to test data of messages whose ``file-type`` is ``FormUrlEncoded``. If a converter that performs URL encoding is implemented, values described in Japanese as they are in the test data are handled in the same way as if URL-encoded values were described.
+The registered converter is applied to test data of messages whose ``file-type`` is ``FormUrlEncoded``. If a converter that performs URL encoding is implemented, Japanese text written as is in the test data is handled in the same way as if URL-encoded values had been written.
 
 .. tip::
 

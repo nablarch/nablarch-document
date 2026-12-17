@@ -12,7 +12,7 @@ rectangle "Class under test" as TG
 file "Component configuration file\n(for testing; imports the\nproduction one)" as CONF
 TC -right-> FW : Injects and uses\nsupport classes
 FW -down-> TD : Reads preparation data\nand expected values
-FW -down-> DB : Inputs preparation data and\ncompares results with\nexpected values
+FW -down-> DB : Inserts preparation data and\ncompares results with\nexpected values
 TC -down-> TG : Calls directly\n(class unit test)
 FW -down-> NAF : Sends a request\n(request unit test)
 NAF -down-> TG : Calls through\nthe handler queue

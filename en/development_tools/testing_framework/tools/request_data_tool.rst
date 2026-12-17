@@ -31,11 +31,11 @@ The following conditions must be met to use this tool.
 * Java and Maven are installed, and the environment variable ``JAVA_HOME`` is set
 * The project is managed with Maven
 * HTML files are associated with a browser
-* localhost is excluded in the proxy settings of the browser
+* localhost is excluded from the proxy in the browser settings
 
 Check the dependencies and place the startup script
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Confirm that the following dependencies are described in the dependencies element of pom.xml.
+Confirm that the following dependencies are included in the dependencies element of pom.xml.
 
 .. code-block:: xml
 
@@ -64,7 +64,7 @@ Place the following startup script in the same directory as pom.xml.
 
 .. tip::
 
-  The startup script moves to the directory where it is located and then specifies ``./lib/*`` as the classpath. The script is placed in the same directory as pom.xml to match the location where ``mvn dependency:copy-dependencies`` creates the ``lib`` directory.
+  The startup script changes to its own directory and then specifies ``./lib/*`` as the classpath. The script is placed in the same directory as pom.xml to match the location where ``mvn dependency:copy-dependencies`` creates the ``lib`` directory.
 
 How to use
 --------------------------------------------------
@@ -77,11 +77,11 @@ Generate the input HTML dump
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Run the request unit test to generate the HTML dump. The output destination is the dump directory specified by ``htmlDumpDir`` in :ref:`Request Unit Test Settings (Web Application) <request_unit_test_setting_web>`, and a directory with the test class name is created under it.
 
-Only the test data for the initial screen display must be prepared manually. In most cases, a request for the initial screen display (for example, a simple screen transition from a menu) does not contain request parameters, but even in that case, prepare in ``requestParams`` a column that contains only the test shot numbers (see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`).
+Only the test data for the initial screen display must be prepared manually. In most cases, a request for the initial screen display (for example, a simple screen transition from a menu) does not contain request parameters, but even in that case, in ``requestParams``, prepare a column that contains only the test shot numbers (see :ref:`Write the test shot list (testShots) <testdata_notation-test_shots>`).
 
 Start the tool from the HTML dump
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In the command prompt, run the startup script with the path of the generated HTML dump to start the tool. Specify the path as an absolute path. Since the startup script moves to the directory where it is located before running, a relative path is not resolved relative to the directory from which the script is run.
+In the command prompt, run the startup script with the path of the generated HTML dump to start the tool. Specify the path as an absolute path. Since the startup script changes to its own directory before running, a relative path is not resolved relative to the directory from which the script is run.
 
 .. code-block:: bat
 
@@ -91,7 +91,7 @@ The tool also starts in the same way when you drag and drop the HTML dump onto t
 
 .. tip::
 
-  When this tool is started on Windows, a command prompt appears. This is the process of the server that this tool starts internally. It is recommended to keep it running while using this tool. If this server is already running, the startup process is skipped, so the tool starts faster from the second time onward. Even if this command prompt is closed by mistake, there is no problem because the server starts automatically the next time the tool is started.
+  When this tool is started on Windows, a command prompt appears. This window belongs to the server process that this tool starts internally. It is recommended to keep it running while using this tool. If this server is already running, the startup process is skipped, so the tool starts faster on later launches. Even if this command prompt is closed by mistake, there is no problem because the server starts automatically the next time the tool is started.
 
 Operate the screen and send a request
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -99,7 +99,7 @@ The HTML dump opens in the browser. Enter values on the screen and submit them.
 
 Download the Excel file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-An Excel file that contains the parameters of the HTTP request issued by the submission can be downloaded. Since there is no need to save it locally, open it directly from the browser with Excel or OpenOffice.
+An Excel file that contains the parameters of the HTTP request issued by the submission can be downloaded. You do not need to save it locally; you can open it directly from the browser with Excel or OpenOffice.
 
 Copy the request parameters to the test data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

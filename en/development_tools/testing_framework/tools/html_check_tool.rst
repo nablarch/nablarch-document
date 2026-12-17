@@ -16,7 +16,7 @@ Every time the request unit test (web application) sends a request, this tool re
 * Syntax check. Detects syntax errors, such as a missing end tag.
 * Check for prohibited tags and attributes. Detects the use of tags and attributes written in the configuration file.
 
-If an error is detected by either check, the details are output to the message as an issue, and an exception is thrown to fail the test method.
+If an error is detected by either check, the details are reported as an issue in the message, and an exception is thrown to fail the test method.
 
 Only responses whose status code is less than 500 and whose ``Content-Type`` subtype starts with ``htm`` (such as ``text/html``) are checked. The HTML dump is read with UTF-8 as the character encoding.
 
@@ -33,7 +33,7 @@ The syntax check checks whether the HTML conforms to HTML4.01. Using a tag that 
 
 .. important::
 
-  Since the syntax check checks whether the HTML conforms to HTML4.01, this tool cannot be used in projects that write screens in HTML5. This is because ``<!DOCTYPE html>`` and tags not defined in HTML4.01, such as ``nav``, are detected as issues. In this case, configure the tool not to perform the HTML check (see :ref:`html_check_tool-switch`), or replace the check content (see :ref:`html_check_tool-replace`).
+  Since the syntax check checks whether the HTML conforms to HTML4.01, this tool cannot be used in projects that write screens in HTML5. This is because ``<!DOCTYPE html>`` and tags not defined in HTML4.01, such as ``nav``, are detected as issues. In this case, configure the tool not to perform the HTML check (see :ref:`html_check_tool-switch`), or replace the check logic (see :ref:`html_check_tool-replace`).
 
 .. tip::
 
@@ -68,13 +68,13 @@ To use this tool, the request unit test (web application) must be ready to run (
 
 How to use
 --------------------------------------------------
-This tool is also run when the request unit test (web application) is run. There are no steps to run it. When the default settings are loaded, a configuration file that prohibits the use of tags and attributes deprecated in the `W3C HTML4.01 Recommendation <https://www.w3.org/TR/html401/>`_ is applied, so the settings do not need to be changed (see :ref:`request_unit_test_setting_web`).
+This tool also runs whenever the request unit test (web application) runs; no separate steps are needed to run it. When the default settings are loaded, a configuration file that prohibits the use of tags and attributes deprecated in the `W3C HTML4.01 Recommendation <https://www.w3.org/TR/html401/>`_ is applied, so the settings do not need to be changed (see :ref:`request_unit_test_setting_web`).
 
 .. _html_check_tool-forbidden:
 
 Change the prohibited tags and attributes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The tags and attributes to be prohibited are written in a configuration file in CSV format. The configuration file is included in the blank project as ``src/test/resources/nablarch/test/http-request-test/html-check-config.csv``, and the default settings refer to this path. Write a tag name and an attribute name separated by a comma on one line. To specify multiple attributes for one tag, write them on multiple lines. Tag names and attribute names are not case-sensitive, and leading and trailing spaces are removed.
+The tags and attributes to be prohibited are written in a configuration file in CSV format. The configuration file is included in the blank project as ``src/test/resources/nablarch/test/http-request-test/html-check-config.csv``, and the default settings refer to this path. On each line, write a tag name and an attribute name separated by a comma. To specify multiple attributes for one tag, write them on multiple lines. Tag names and attribute names are not case-sensitive, and leading and trailing spaces are removed.
 
 .. code-block:: text
 
@@ -101,7 +101,7 @@ If the attribute name is omitted, the use of the tag itself is prohibited. Even 
 
 .. important::
 
-  Do not add a BOM to the configuration file. If there is a BOM, the tag name on the first line is read as a name that includes the BOM, and only the setting on the first line is disabled without an exception.
+  Do not add a BOM to the configuration file. If there is a BOM, the tag name on the first line is read as a name that includes the BOM, and only the setting on the first line is silently disabled (no exception is thrown).
 
 .. important::
 
@@ -122,9 +122,9 @@ Specify the location of the configuration file in ``htmlCheckerConfig`` of ``htt
 
 .. _html_check_tool-switch:
 
-Switch whether to run the HTML check
+Enable or disable the HTML check
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Whether to perform the HTML check is switched with ``checkHtml`` of ``httpTestConfiguration``. If ``true``, the check is performed. If ``false``, it is not performed. The default value is ``true``.
+Use ``checkHtml`` of ``httpTestConfiguration`` to enable or disable the HTML check. If ``true``, the check is performed. If ``false``, it is not performed. The default value is ``true``.
 
 .. code-block:: xml
 
@@ -139,9 +139,9 @@ Whether to perform the HTML check is switched with ``checkHtml`` of ``httpTestCo
 
 .. _html_check_tool-replace:
 
-Replace the check content
+Replace the check logic
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-To change the content of the HTML check itself, create a class that implements :java:extdoc:`HtmlChecker <nablarch.test.tool.htmlcheck.HtmlChecker>` and set it in ``htmlChecker`` of ``httpTestConfiguration``. If an issue is found, throw :java:extdoc:`InvalidHtmlException <nablarch.test.tool.htmlcheck.InvalidHtmlException>`.
+To change the HTML check logic itself, create a class that implements :java:extdoc:`HtmlChecker <nablarch.test.tool.htmlcheck.HtmlChecker>` and set it in ``htmlChecker`` of ``httpTestConfiguration``. If an issue is found, throw :java:extdoc:`InvalidHtmlException <nablarch.test.tool.htmlcheck.InvalidHtmlException>`.
 
 The following example is a class that only checks that the HTML starts with ``<html>``.
 
@@ -184,7 +184,7 @@ Register the created class as a component and refer to it from ``htmlChecker``.
 
 .. important::
 
-  When ``htmlCheckerConfig`` is set, :java:extdoc:`Html4HtmlChecker <nablarch.test.tool.htmlcheck.Html4HtmlChecker>` with that configuration file applied is set in ``htmlChecker``. When replacing the check content, do not write ``htmlCheckerConfig`` in the same component.
+  When ``htmlCheckerConfig`` is set, :java:extdoc:`Html4HtmlChecker <nablarch.test.tool.htmlcheck.Html4HtmlChecker>` with that configuration file applied is set in ``htmlChecker``. When replacing the check logic, do not set ``htmlCheckerConfig`` in the same component.
 
 Check the detected issues
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

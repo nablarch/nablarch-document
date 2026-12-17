@@ -16,6 +16,6 @@ StandaloneTestSupportTemplate <|-- BatchRequestTestSupport
 StandaloneTestSupportTemplate <|-- MessagingRequestTestSupport
 MessagingRequestTestSupport <|-- MessagingReceiveTestSupport
 note bottom of BatchRequestTestSupport : Request unit test for\nNablarch batch applications
-note bottom of MessagingRequestTestSupport : Request unit test of\nreceiving synchronous message
-note bottom of MessagingReceiveTestSupport : Request unit test of\nreceiving asynchronous message
+note bottom of MessagingRequestTestSupport : Request unit test for\nreceiving synchronous message
+note bottom of MessagingReceiveTestSupport : Request unit test for\nreceiving asynchronous message
 @enduml

@@ -43,7 +43,7 @@ Request unit tests of RESTful web services require the following three modules. 
 
   ``nablarch-testing-rest`` depends on ``nablarch-testing``. By adding the above three modules, the APIs provided by the :ref:`testing framework <testing_framework_about>` can also be used.
 
-The settings of the testing framework are described in the component configuration file for testing. To execute request unit tests of RESTful web services, describe the loading of the configuration file provided as the default settings and the registration of the factory that creates the built-in server.
+The settings of the testing framework are written in the component configuration file for testing. To execute request unit tests of RESTful web services, import the configuration file provided as the default settings and register the factory that creates the built-in server.
 
 .. code-block:: xml
 
@@ -56,13 +56,13 @@ The settings of the testing framework are described in the component configurati
 
 .. tip::
 
-  If a :doc:`RESTful web service project <../../../../application_framework/application_framework/blank_project/setup_blankProject/setup_WebService>` is created from the archetype, the above dependencies and settings are already described.
+  If a :doc:`RESTful web service project <../../../../application_framework/application_framework/blank_project/setup_blankProject/setup_WebService>` is created from the archetype, the above dependencies and settings are already included.
 
 When a test class that uses :java:extdoc:`RestTestSupport <nablarch.test.core.http.RestTestSupport>` handles the database, also register the ``testDataParser`` component, which parses test data. For an example, see :ref:`Change the default values of omitted table columns <testdata_setting-column_default_values>`.
 
 Change setting values in the component configuration file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-When the default settings are loaded, :java:extdoc:`RestTestConfiguration <nablarch.test.core.http.RestTestConfiguration>` is registered with the component name ``restTestConfiguration``. To change setting values that depend on the execution environment, overwrite this component with the same name. Place the overwriting description after the loading of the default settings. The main setting items are as follows. The default value column shows the values that take effect when the default settings are loaded.
+When the default settings are loaded, :java:extdoc:`RestTestConfiguration <nablarch.test.core.http.RestTestConfiguration>` is registered with the component name ``restTestConfiguration``. To change setting values that depend on the execution environment, overwrite this component with the same name. Place the overriding definition after the import of the default settings. The main setting items are as follows. The default value column shows the values that take effect when the default settings are loaded.
 
 .. list-table::
   :class: white-space-normal

@@ -17,6 +17,6 @@ TestEventDispatcherExtension <|-- TestSupportExtension
 TestSupportExtension <|-- CustomTestSupportExtension
 CustomTestSupportExtension ..> CustomTestSupport : creates with\ncreateSupport()
 CustomTestSupport --> TC : injected\ninto a field
-note bottom of CustomTestSupport : Custom extension class\ncreated by the user
-note bottom of CustomTestSupportExtension : Extension class for the\ncustom extension created\nby the user
+note bottom of CustomTestSupport : Custom support class\ncreated by the user
+note bottom of CustomTestSupportExtension : Custom Extension class\ncreated by the user
 @enduml

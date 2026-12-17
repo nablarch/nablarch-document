@@ -16,7 +16,7 @@ How to use
 
 Register the mockup class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In request unit tests that use HTTP send message, use the mockup class :java:extdoc:`RequestTestingMessagingClient <nablarch.test.core.messaging.RequestTestingMessagingClient>` provided by the testing framework. The same applies when the test target uses HTTP send message in request unit tests of web applications or Nablarch batch applications. When this class is used, messages are not sent, and request messages are asserted and response messages are returned based on the content of the test data. Register it in the component configuration file as follows.
+In request unit tests that use HTTP send message, use the mockup class :java:extdoc:`RequestTestingMessagingClient <nablarch.test.core.messaging.RequestTestingMessagingClient>` provided by the testing framework. The same applies when the test target uses HTTP send message in request unit tests of web applications or Nablarch batch applications. When this class is used, messages are not sent, and request messages are verified and response messages are returned based on the content of the test data. Register it in the component configuration file as follows.
 
 .. code-block:: xml
 
@@ -30,7 +30,7 @@ For the component name, use the name specified in ``messageSender.<request ID>.m
 
 In ``charset``, specify the character encoding name of the messages output to the :ref:`messaging log <messaging_log>`. This item can be omitted. If omitted, ``UTF-8`` is used.
 
-Request messages are verified after the test target is executed. At that point, the component settings have already been switched back from those specified in ``diConfig`` of the test shot list to the default settings. Therefore, register the base directory of the format definition files of request messages (``format`` of :ref:`file path management <file_path_management>`) in the component configuration file for testing (see :ref:`Setting Up the Testing Framework <testing_framework_introduction>`), not in the component configuration file of ``diConfig``. If it is not registered, the verification of request messages fails with ``Unknown basePathName: format``.
+Request messages are verified after the test target is executed. At that point, the component settings have already been switched back from those specified in ``diConfig`` of the test shot list to the original settings. Therefore, register the base directory of the format definition files of request messages (``format`` of :ref:`file path management <file_path_management>`) in the component configuration file for testing (see :ref:`Setting Up the Testing Framework <testing_framework_introduction>`), not in the component configuration file of ``diConfig``. If it is not registered, the verification of request messages fails with ``Unknown basePathName: format``.
 
 When test data in YAML format is used, in tests that reinitialize the system repository with ``diConfig``, also configure ``testDataParser`` in the file specified in ``diConfig`` (see :ref:`Change the test data format to YAML <testdata_setting-yaml>`).
 

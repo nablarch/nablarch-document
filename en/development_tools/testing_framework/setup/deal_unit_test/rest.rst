@@ -32,7 +32,7 @@ The testing framework provides :java:extdoc:`RequestResponseCookieManager <nabla
     <property name="cookieName" value="JSESSIONID"/>
   </component>
 
-:java:extdoc:`NablarchSIDManager <nablarch.test.core.http.NablarchSIDManager>` is also provided as an implementation specialized for the session ID of the :ref:`session store <session_store>` among cookies. This implementation class has ``NABLARCH_SID``, the default cookie name used when the :ref:`Session Variable Store Handler <session_store_handler>` holds the session ID, as the initial value of the cookie name. Therefore, ``cookieName`` does not need to be specified.
+:java:extdoc:`NablarchSIDManager <nablarch.test.core.http.NablarchSIDManager>` is also provided as an implementation specialized for the session ID of the :ref:`session store <session_store>` among cookies. This implementation class uses ``NABLARCH_SID``, the default cookie name used when the :ref:`Session Variable Store Handler <session_store_handler>` holds the session ID, as its initial cookie name. Therefore, ``cookieName`` does not need to be specified.
 
 If the cookie name of the session ID has been changed from the default, use ``RequestResponseCookieManager`` and specify the cookie name explicitly.
 
@@ -40,7 +40,7 @@ Carry over multiple values together
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 There may be multiple values to carry over, and you may want to use multiple implementation classes of :java:extdoc:`RequestResponseProcessor <nablarch.test.core.http.RequestResponseProcessor>`. In this case, register :java:extdoc:`ComplexRequestResponseProcessor <nablarch.test.core.http.ComplexRequestResponseProcessor>` with the name ``defaultProcessor``, and list the implementation classes to be used in the ``processors`` property.
 
-The listed implementation classes are executed in the described order, both for operations on requests and for operations on responses.
+The listed implementation classes are executed in the listed order, both for operations on requests and for operations on responses.
 
 .. code-block:: xml
 
@@ -61,8 +61,8 @@ Expansion example
 
 Implement operations on requests and responses
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If the requirements cannot be met with the implementation classes provided by the testing framework, create your own implementation class. To extend it, implement :java:extdoc:`RequestResponseProcessor <nablarch.test.core.http.RequestResponseProcessor>` and register it with the name ``defaultProcessor``, in the same way as the provided implementation classes.
+If the requirements cannot be met with the implementation classes provided by the testing framework, create your own implementation class. To do so, implement :java:extdoc:`RequestResponseProcessor <nablarch.test.core.http.RequestResponseProcessor>` and register it with the name ``defaultProcessor``, in the same way as the provided implementation classes.
 
 To pass a value extracted from a previously received response to the next request, the implementation class holds that value as internal state. Since the instance registered as ``defaultProcessor`` is a singleton in the :ref:`system repository <repository>`, the internal state is carried over between multiple test methods unless it is explicitly initialized.
 
-To prevent this, the testing framework calls :java:extdoc:`RequestResponseProcessor#reset <nablarch.test.core.http.RequestResponseProcessor.reset()>` at the start of each test method. To separate the internal state for each test method, write the initialization processing in ``reset()``. If the class has no internal state, or if you want to share the internal state between multiple test methods, ``reset()`` may be a method that does nothing.
+To prevent this, the testing framework calls :java:extdoc:`RequestResponseProcessor#reset <nablarch.test.core.http.RequestResponseProcessor.reset()>` at the start of each test method. To separate the internal state for each test method, write the initialization processing in ``reset()``. If the class has no internal state, or if you want to share the internal state between multiple test methods, ``reset()`` can be left as a method that does nothing.

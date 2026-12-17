@@ -9,14 +9,14 @@ Subfunction Unit Test Settings (HTTP Messaging)
 
 Function overview
 --------------------------------------------------
-Subfunction unit tests that use HTTP send message are performed without preparing a communication destination. Instead of actually sending messages, register a mockup class that creates and returns response messages from the content described in the test data. For how to implement tests, see :ref:`Subfunction Unit Test (HTTP Messaging) <deal_unit_test_http_messaging>`.
+Subfunction unit tests that use HTTP send message are performed without preparing a communication destination. Instead of actually sending messages, register a mockup class that creates and returns response messages from the content written in the test data. For how to implement tests, see :ref:`Subfunction Unit Test (HTTP Messaging) <deal_unit_test_http_messaging>`.
 
 How to use
 --------------------------------------------------
 
 Register the mockup class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In subfunction unit tests that use HTTP send message, use the mockup class :java:extdoc:`MockMessagingClient <nablarch.test.core.messaging.MockMessagingClient>` provided by the testing framework. When this class is used, messages are not sent, and response messages are created from the content described in the test data and returned. Register it in the component configuration file as follows.
+In subfunction unit tests that use HTTP send message, use the mockup class :java:extdoc:`MockMessagingClient <nablarch.test.core.messaging.MockMessagingClient>` provided by the testing framework. When this class is used, messages are not sent, and response messages are created from the content written in the test data and returned. Register it in the component configuration file as follows.
 
 .. code-block:: xml
 
@@ -62,17 +62,17 @@ In ``charset``, specify the character encoding name of the messages output to th
 
 The test data of response messages is not read unless both the base directory and the component that parses test data are configured. Configure them in :ref:`Configure reading of test data for sending synchronous message and HTTP send message <deal_unit_test_setting_http_messaging-send_sync_test_data>`.
 
-For the message format and how to describe the data, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
+For the message format and how to write the data, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
 
 .. _deal_unit_test_setting_http_messaging-send_sync_test_data:
 
 Configure reading of test data for sending synchronous message and HTTP send message
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In subfunction unit tests that use sending synchronous message or HTTP send message, the mockup class reads response messages from the test data. This setting is common to HTTP messaging and :ref:`messaging with MOM <deal_unit_test_setting_mom>`. Reading requires the settings of the base directory of the test data and of the component that parses test data. Since neither is included in the default settings of the testing framework, describe them in the component configuration file for testing. If they are not configured, an exception occurs when the test is executed. For how to switch configuration files for each environment, see :ref:`How to switch components in each environment (how to switch to mock) <how_to_change_componet_define>`.
+In subfunction unit tests that use sending synchronous message or HTTP send message, the mockup class reads response messages from the test data. This setting is common to HTTP messaging and :ref:`messaging with MOM <deal_unit_test_setting_mom>`. Reading requires the settings of the base directory of the test data and of the component that parses test data. Since neither is included in the default settings of the testing framework, write them in the component configuration file for testing. If they are not configured, an exception occurs when the test is executed. For how to switch configuration files for each environment, see :ref:`How to switch components in each environment (how to switch to mock) <how_to_change_componet_define>`.
 
 Set the base directory of the test data to the key ``sendSyncTestData`` of :ref:`file path management <file_path_management>`. Also set the base directory of the format definition files of messages (``format``) in the same component. Register the component that parses test data with the name ``messagingTestDataParser``. For the file naming rules under the base directory, see :ref:`Write messaging data <testdata_notation-messaging_data>`.
 
-The specification of the base directory and the settings of the component that parses test data and of the classes that interpret test data notation differ depending on the format of the test data. The settings for Excel format and YAML format are each described below.
+How the base directory is specified, and how the component that parses test data and the classes that interpret test data notation are configured, differ depending on the format of the test data. The settings for Excel format and YAML format are each described below.
 
 The correspondence between the placement of test data under the base directory and the data sections is shown below.
 
@@ -81,7 +81,7 @@ The correspondence between the placement of test data under the base directory a
 
 .. tip::
 
-  It is recommended to specify the base directory with a file system path (``file:``) rather than the classpath (``classpath:``). If a file system path is specified, the test data can be edited while the application server is running, and testing can continue as it is.
+  It is recommended to specify the base directory with a file system path (``file:``) rather than the classpath (``classpath:``). If a file system path is specified, the test data can be edited while the application server is running, and testing can simply continue.
 
 For Excel format
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

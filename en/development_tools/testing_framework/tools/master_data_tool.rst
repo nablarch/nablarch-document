@@ -9,38 +9,38 @@ Master Data Input Tool
 
 Function overview
 --------------------------------------------------
-The Master Data Input Tool inputs master data into the database. The data to be input is written in the same format as the test data of automated tests. It can be written in either Excel format or YAML format. By running an Ant target, the same data can be input into each of the schemas for the application, for automated tests, and for backup. Since the test data format can be used as is, there is no need to learn a separate description method just for master data.
+The Master Data Input Tool inserts master data into the database. The data to be inserted is written in the same format as the test data of automated tests. It can be written in either Excel format or YAML format. By running an Ant target, the same data can be inserted into each of the schemas for the application, for automated tests, and for backup. Since the test data format can be used as is, there is no need to learn a separate notation just for master data.
 
-To run automated tests, master data must be input into the database in advance. This tool reads files written in the same format as test data and inputs the master data into the database. This tool has the following features.
+To run automated tests, master data must be inserted into the database in advance. This tool reads files written in the same format as test data and inserts the master data into the database. This tool has the following features.
 
 * Data can be written in the same format as the test data of automated tests.
 * Since the component configuration file of Nablarch Application Framework is used, there is no need to prepare a separate configuration file.
-* Input into the backup schema used by :ref:`master_data_restore` can also be performed together by running the same target.
+* Data can also be inserted into the backup schema used by :ref:`master_data_restore` by running the same target.
 
-Applications that use the multi-thread function are not supported by the testing framework itself (see :ref:`testing_framework_about`).
+Applications that use multi-threading are not supported by the testing framework itself (see :ref:`testing_framework_about`).
 
 .. tip::
 
-  When a project is built using :ref:`blank_project`, :ref:`gsp-dba-maven-plugin <gsp-maven-plugin>` is configured as a database-related tool. Therefore, it is recommended to use :ref:`gsp-dba-maven-plugin <gsp-maven-plugin>` instead of this tool to input master data into the database.
+  When a project is built using :ref:`blank_project`, :ref:`gsp-dba-maven-plugin <gsp-maven-plugin>` is configured as a database-related tool. Therefore, it is recommended to use :ref:`gsp-dba-maven-plugin <gsp-maven-plugin>` instead of this tool to insert master data into the database.
 
 .. important::
 
-  Set ``testDataParser`` in the component configuration file to the parser that matches the format of the master data files. If the parser for YAML format is set for files in Excel format, or the parser for Excel format is set for files in YAML format, the parser cannot find the data to read, and an exception occurs. Use ``.yaml`` as the extension of master data files in YAML format. Files with ``.yml`` are not read, and if there is no file whose name has the extension changed to ``.yaml``, the same exception occurs (if there is, that file is read). For description examples of ``testDataParser``, see :ref:`Change the default values of omitted table columns <testdata_setting-column_default_values>` for Excel format, and :ref:`Change the test data format to YAML <testdata_setting-yaml>` for YAML format.
+  Set ``testDataParser`` in the component configuration file to the parser that matches the format of the master data files. If the parser for YAML format is set for files in Excel format, or the parser for Excel format is set for files in YAML format, the parser cannot find the data to read, and an exception occurs. Use ``.yaml`` as the extension of master data files in YAML format. Files with the ``.yml`` extension are not read: if a file with the same name but the ``.yaml`` extension exists, that file is read instead; otherwise, the same exception occurs. For examples of ``testDataParser`` settings, see :ref:`Change the default values of omitted table columns <testdata_setting-column_default_values>` for Excel format, and :ref:`Change the test data format to YAML <testdata_setting-yaml>` for YAML format.
 
-  Master data is read from the file whose name is the part of the file name before the first ``.``, followed by ``.xls`` (or ``.xlsx`` if it does not exist) in Excel format, or by ``.yaml`` in YAML format. Therefore, in the following cases, the data is read from a file other than the file that matched the pattern.
+  Master data is read from the file named by taking the part of the file name before the first ``.`` and adding ``.xls`` (or ``.xlsx`` if no such file exists) in Excel format, or ``.yaml`` in YAML format. Therefore, in the following cases, the data is read from a file other than the file that matched the pattern.
 
   * When the file name contains two or more ``.`` characters (for example, ``MASTER_DATA.v2.xls`` is read from ``MASTER_DATA.xls``, and ``MASTER_DATA.v2.yaml`` is read from ``MASTER_DATA.yaml``)
-  * When ``.xls`` and ``.xlsx`` files with the same name are in the same directory (the ``.xlsx`` file is also read from the ``.xls`` file)
+  * When ``.xls`` and ``.xlsx`` files with the same name are in the same directory (the data for the ``.xlsx`` file is also read from the ``.xls`` file)
 
-  An exception occurs when the file to be read does not exist, or, in Excel format, when the file to be read has no sheet with the same name as a sheet in the file that matched the pattern. In other cases, no exception occurs, and the data in the file to be read is input. Do not include two or more ``.`` characters in file names, and do not place ``.xls`` and ``.xlsx`` files with the same name in the same directory.
+  An exception occurs when the file to be read does not exist, or, in Excel format, when the file to be read has no sheet with the same name as a sheet in the file that matched the pattern. In other cases, no exception occurs, and the data in the file to be read is inserted. Do not include two or more ``.`` characters in file names, and do not place ``.xls`` and ``.xlsx`` files with the same name in the same directory.
 
-  If the parser can read the file (the sheet in Excel format), no exception occurs even if no table is written, and the data to be input is treated as 0 records.
+  If the parser can read the file (in Excel format, the sheet), no exception occurs even if no table is written in it, and it is treated as having zero records to insert.
 
 .. _master_data_tool-setup:
 
 Setup
 --------------------------------------------------
-This tool is :java:extdoc:`MasterDataSetUpper <nablarch.test.core.db.MasterDataSetUpper>`, which is contained in ``nablarch-testing``. A build file and configuration files for starting it from Ant are provided as a distribution. Obtain the dependent jar files, extract the distribution, and set the backup schema name.
+This tool is implemented by :java:extdoc:`MasterDataSetUpper <nablarch.test.core.db.MasterDataSetUpper>` in ``nablarch-testing``. A build file and configuration files for starting it from Ant are provided as a distribution. Obtain the dependent jar files, extract the distribution, and set the backup schema name.
 
 Prerequisites
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -52,7 +52,7 @@ The following conditions must be met to use this tool.
 * All tables written in the master data files have been created in the schema for automated tests
 * The same tables have also been created in the backup schema (see :ref:`Create the backup schema <master_data_restore-backup_schema>`)
 
-You only need to create the tables in the backup schema. This tool inputs the data for restoration. If input into the backup schema is not performed, this condition is not required.
+Only the tables need to be created in the backup schema; this tool inserts the data for restoration. If you do not insert data into the backup schema, this condition does not apply.
 
 Obtain the dependent jar files and extract the distribution
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -89,7 +89,7 @@ Since the zip file contains no directories, the following six files are placed i
   * - ``MASTER_DATA-FOR_UI_TEST.xls``
     - Master data file (data of the ``REQUEST`` table)
 
-The two master data files contain the master data of the Nablarch sample application. If you run the tool with them as is, all data in the tables written in them is replaced. Delete unnecessary sheets and rewrite the data to be input before use.
+The two master data files contain the master data of the Nablarch sample application. If you run the tool with them as is, all data in the tables written in them is replaced. Delete unnecessary sheets and replace the data with the data to be inserted before use.
 
 .. tip::
 
@@ -103,7 +103,7 @@ Set the backup schema name in ``masterdata.test.backup-schema`` of ``master_data
 
   masterdata.test.backup-schema=NABLARCH_TEST_MASTER
 
-If the Master Data Recovery Function is not used, leave this value empty. Input into the backup schema is not performed.
+If the Master Data Recovery Function is not used, leave this value empty. Data is then not inserted into the backup schema.
 
 In projects where the name of the component configuration file is not ``unit-test.xml``, also modify ``masterdata.config``. Other settings do not need to be modified unless the directory structure is changed.
 
@@ -113,9 +113,9 @@ Complete the steps in :ref:`Setup <master_data_tool-setup>` beforehand. If the a
 
 Write the master data
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Write the data to be input in the master data file as preparation data (``SETUP_TABLE``). The description method is the same as for the test data of automated tests (see :ref:`Write table data <testdata_notation-table_data>`). Even if data types for expected values (such as ``EXPECTED_TABLE``) are written, they are not input.
+Write the data to be inserted in the master data file as preparation data (``SETUP_TABLE``). The notation is the same as for the test data of automated tests (see :ref:`Write table data <testdata_notation-table_data>`). Data of expected-value data types (such as ``EXPECTED_TABLE``) is not inserted even if it is written.
 
-All master data files that match the pattern specified in ``masterdata.file`` of ``master_data-build.properties`` (default value: ``MASTER_DATA*.xls``) are targeted. To split the data into multiple files, give them names that match this pattern and place them in the directory specified in ``masterdata.dir`` (by default, the same directory as the build file). When using files with the extension ``.xlsx`` or files in YAML format, also change ``masterdata.file`` (``MASTER_DATA*.yaml`` for YAML format).
+All master data files that match the pattern specified in ``masterdata.file`` of ``master_data-build.properties`` (default value: ``MASTER_DATA*.xls``) are processed. To split the data into multiple files, give them names that match this pattern and place them in the directory specified in ``masterdata.dir`` (by default, the same directory as the build file). When using files with the extension ``.xlsx`` or files in YAML format, also change ``masterdata.file`` (``MASTER_DATA*.yaml`` for YAML format).
 
 How data sections are counted differs depending on the format. In Excel format, all sheets contained in a file are read, so data can be organized by dividing it into sheets. In YAML format, each file is itself one data section, and there is no division equivalent to a sheet. To divide data, split it into multiple files. Unlike the test data of automated tests, no data container is created, and the files are placed directly under ``masterdata.dir``.
 
@@ -142,18 +142,18 @@ The following three targets are available.
   * - Target name
     - Description
   * - ``データ投入(main)``
-    - Data input (main). Reads the component configuration file with priority given to ``src/main/resources`` and inputs the data. The target is the schema used when running the application on the application server, such as for the subfunction unit test. If no component configuration file is placed in ``src/main/resources``, the one in ``src/test/resources`` is read. Input into the backup schema is not performed.
+    - Data input (main). Reads the component configuration file with priority given to ``src/main/resources`` and inserts the data into the schema used when running the application on the application server, such as for the subfunction unit test. If no component configuration file is placed in ``src/main/resources``, the one in ``src/test/resources`` is read. Data is not inserted into the backup schema.
   * - ``データ投入(test)``
-    - Data input (test). Reads the component configuration file with priority given to ``src/test/resources`` and inputs the data. The target is the schema for automated tests. All tables written in the master data files are also copied to the backup schema.
+    - Data input (test). Reads the component configuration file with priority given to ``src/test/resources`` and inserts the data into the schema for automated tests. All tables written in the master data files are also copied to the backup schema.
   * - ``マスタデータ投入``
     - Master data input. Runs the above two targets in this order. This is the default target.
 
 .. important::
 
-  Even if the input fails, the Ant execution result is ``BUILD SUCCESSFUL``. Check whether the input succeeded in the log output to the console.
+  Even if the insertion fails, the Ant execution result is ``BUILD SUCCESSFUL``. Check whether the insertion succeeded in the log output to the console.
 
 .. tip::
 
-  When inputting data, the data in the tables written in the master data files is deleted, and then the new data is inserted. Since the deletion is performed all at once after all master data files have been read, none of the data is lost even if the data of the same table is divided into multiple data sections. However, an error occurs if rows are duplicated and violate a unique constraint. Since the reading order of data sections is not guaranteed, do not write data that depends on the order.
+  When inserting data, the data in the tables written in the master data files is deleted, and then the new data is inserted. Since the deletion is performed all at once after all master data files have been read, none of the data is lost even if the data of the same table is divided into multiple data sections. However, an error occurs if rows are duplicated and violate a unique constraint. Since the reading order of data sections is not guaranteed, do not write data that depends on the order.
 
-  The order of deletion and insertion is determined by the analysis of table dependencies. If the analysis is suppressed, the order follows the description order of ``tablesTobeWatched`` (see :ref:`Suppress the analysis of table dependencies <master_data_restore-suppress_table_sort>`).
+  The order of deletion and insertion is determined by the analysis of table dependencies. If the analysis is suppressed, the order follows the listed order of ``tablesTobeWatched`` (see :ref:`Suppress the analysis of table dependencies <master_data_restore-suppress_table_sort>`).

@@ -14,7 +14,7 @@ M --> Y : Write
 note bottom of M
   Structure: Held in the parsed state
   Values: Held unconverted
-  Intentional information: Held without loss
+  Intentionally specified information: Held without loss
   Meaningless information: Not held
 end note
 @enduml

@@ -9,7 +9,7 @@ Using JUnit 5
 
 Function overview
 --------------------------------------------------
-The testing framework is built on the premise of JUnit 4, and classes such as :java:extdoc:`TestSupport <nablarch.test.TestSupport>` that implement the functions required for testing (hereinafter referred to as "support classes") are designed to be inherited by test classes. Since the pre-processing and post-processing of the support classes run on JUnit 4 annotations, they do not work even if a JUnit 5 test class inherits them.
+The testing framework was designed for JUnit 4, and classes such as :java:extdoc:`TestSupport <nablarch.test.TestSupport>` that implement the functions required for testing (hereinafter referred to as "support classes") are designed to be inherited by test classes. Since the pre-processing and post-processing of the support classes rely on JUnit 4 annotations, they do not work even if a JUnit 5 test class inherits them.
 
 For this reason, the testing framework provides Extensions for JUnit 5. When a composed annotation corresponding to the support class to be used is added to the test class, the Extension class creates an instance of the support class and injects it into a field of the test class. Since the test class does not inherit the support class, tests can be written in combination with functions provided by JUnit 5, such as parameterized tests. An Extension class and a composed annotation are provided for each support class.
 
@@ -123,13 +123,13 @@ The Extension classes and composed annotations are provided by ``nablarch-testin
 
 .. _standard_usage-inject:
 
-Configure the composed annotation on the test class
+Annotate the test class with the composed annotation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Configure the composed annotation corresponding to the support class to be used on the test class, and declare an instance field of that class type. An implementation example using :java:extdoc:`TestSupport <nablarch.test.TestSupport>` is shown below.
+Annotate the test class with the composed annotation corresponding to the support class to be used, and declare an instance field of that class type. An implementation example using :java:extdoc:`TestSupport <nablarch.test.TestSupport>` is shown below.
 
 .. code-block:: java
 
-  // 1. Configure the corresponding composed annotation on the test class
+  // 1. Annotate the test class with the corresponding composed annotation
   @NablarchTest
   class YourTest {
       // 2. Declare the support class to be used as a field of the test class
@@ -144,7 +144,7 @@ Configure the composed annotation corresponding to the support class to be used 
       }
   }
 
-When the composed annotation :java:extdoc:`NablarchTest <nablarch.test.junit5.extension.NablarchTest>` is configured on the test class, :java:extdoc:`TestSupportExtension <nablarch.test.junit5.extension.TestSupportExtension>` is applied to the test class. The Extension class creates an instance of :java:extdoc:`TestSupport <nablarch.test.TestSupport>` before the test is executed and injects it into the field of the test class.
+When the test class is annotated with the composed annotation :java:extdoc:`NablarchTest <nablarch.test.junit5.extension.NablarchTest>`, :java:extdoc:`TestSupportExtension <nablarch.test.junit5.extension.TestSupportExtension>` is applied to the test class. The Extension class creates an instance of :java:extdoc:`TestSupport <nablarch.test.TestSupport>` before the test is executed and injects it into the field of the test class.
 
 All fields declared with a type to which the created instance can be assigned are subject to injection. The field may have any visibility, and fields declared in a superclass are also subject to injection. If there are multiple matching fields, the same instance is assigned to all of them. If there are none, nothing is injected. If a target field already has a value, the Extension class throws ``IllegalStateException`` and the test fails. Fields of broad types to which the support class can be assigned, such as the ``Object`` type, are also subject to injection, so do not declare them in the test class.
 
@@ -152,7 +152,7 @@ All fields declared with a type to which the created instance can be assigned ar
 
 Use BasicHttpRequestTestTemplate
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Only when using :java:extdoc:`BasicHttpRequestTestTemplate <nablarch.test.core.http.BasicHttpRequestTestTemplate>`, specify ``baseUri`` in the composed annotation :java:extdoc:`BasicHttpRequestTest <nablarch.test.junit5.extension.http.BasicHttpRequestTest>`. Except for specifying ``baseUri``, the procedure is the same as :ref:`Configure the composed annotation on the test class <standard_usage-inject>`.
+Only when using :java:extdoc:`BasicHttpRequestTestTemplate <nablarch.test.core.http.BasicHttpRequestTestTemplate>`, specify ``baseUri`` in the composed annotation :java:extdoc:`BasicHttpRequestTest <nablarch.test.junit5.extension.http.BasicHttpRequestTest>`. Except for specifying ``baseUri``, the procedure is the same as :ref:`Annotate the test class with the composed annotation <standard_usage-inject>`.
 
 .. code-block:: java
 
@@ -203,15 +203,15 @@ Extension classes can also be applied with JUnit 5's ``RegisterExtension`` inste
 
 Expansion example
 --------------------------------------------------
-To add a custom extension by inheriting a support class, perform the following three steps. The same applies when migrating an existing custom extension class written in JUnit 4 to JUnit 5.
+To add a custom extension by inheriting a support class, perform the following three steps. The same applies when migrating an existing custom support class written in JUnit 4 to JUnit 5.
 
-#. Create a custom extension class by inheriting the support class
-#. Create an Extension class that inherits the Extension class corresponding to the parent class and creates an instance of the custom extension class
+#. Create a custom support class by inheriting the support class
+#. Create an Extension class that inherits the Extension class corresponding to the parent class and creates an instance of the custom support class
 #. Apply the created Extension class to the test class with the ``ExtendWith`` annotation
 
-In addition, creating a composed annotation that passes ``baseUri``, implementing pre-processing and post-processing, and reproducing JUnit 4's ``TestRule`` can also be handled by the Extension class for the custom extension.
+The custom Extension class can also be used to create a composed annotation that passes ``baseUri``, implement pre-processing and post-processing, and reproduce JUnit 4's ``TestRule``.
 
-Create a custom extension class
+Create a custom support class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Inherit the support class. An implementation example of extending :java:extdoc:`TestSupport <nablarch.test.TestSupport>` is shown below.
 
@@ -226,9 +226,9 @@ Inherit the support class. An implementation example of extending :java:extdoc:`
       // Implement custom extension methods
   }
 
-Support classes basically receive the ``Class`` object of the test class when an instance is created. Therefore, define a constructor that receives the ``Class`` object in the custom extension class as well.
+Support classes generally receive the ``Class`` object of the test class when they are instantiated. Therefore, define a constructor that receives the ``Class`` object in the custom support class as well.
 
-Create an Extension class for the custom extension
+Create a custom Extension class
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Inherit the Extension class corresponding to the parent class. Since the example in the previous section inherits :java:extdoc:`TestSupport <nablarch.test.TestSupport>`, the corresponding Extension class is :java:extdoc:`TestSupportExtension <nablarch.test.junit5.extension.TestSupportExtension>`.
 
@@ -236,42 +236,42 @@ Inherit the Extension class corresponding to the parent class. Since the example
 
   public class CustomTestSupportExtension extends TestSupportExtension {
 
-      // Override createSupport() and implement it to return an instance of the custom extension class
+      // Override createSupport() and implement it to return an instance of the custom support class
       @Override
       protected TestEventDispatcher createSupport(Object testInstance, ExtensionContext context) {
           return new CustomTestSupport(testInstance.getClass());
       }
   }
 
-Override the ``createSupport()`` method and implement it to return an instance of the custom extension class. The instance returned by this method is stored in the instance field ``support`` of type :java:extdoc:`TestEventDispatcher <nablarch.test.event.TestEventDispatcher>`, which is defined in :java:extdoc:`TestEventDispatcherExtension <nablarch.test.junit5.extension.event.TestEventDispatcherExtension>`, the superclass of all Extension classes. Since this field is ``protected``, it can be referenced from subclasses.
+Override the ``createSupport()`` method and implement it to return an instance of the custom support class. The instance returned by this method is stored in the instance field ``support`` of type :java:extdoc:`TestEventDispatcher <nablarch.test.event.TestEventDispatcher>`, which is defined in :java:extdoc:`TestEventDispatcherExtension <nablarch.test.junit5.extension.event.TestEventDispatcherExtension>`, the superclass of all Extension classes. Since this field is ``protected``, it can be referenced from subclasses.
 
 Apply it to the test class with ExtendWith
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Apply the created Extension class for the custom extension to the test class with the ``ExtendWith`` annotation.
+Apply the created custom Extension class to the test class with the ``ExtendWith`` annotation.
 
 .. code-block:: java
 
   ...
   import org.junit.jupiter.api.extension.ExtendWith;
 
-  // 1. Apply the Extension class for the custom extension to the test class with ExtendWith
+  // 1. Apply the custom Extension class to the test class with ExtendWith
   @ExtendWith(CustomTestSupportExtension.class)
   class YourTest {
-      // 2. Declare the custom extension class as an instance field
+      // 2. Declare the custom support class as an instance field
       CustomTestSupport support;
 
       @Test
       void test() {
-          // 3. Use the custom extension class in the test
+          // 3. Use the custom support class in the test
           support.customMethod();
       }
   }
 
 Create a composed annotation that passes baseUri
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-When extending :java:extdoc:`BasicHttpRequestTestTemplate <nablarch.test.core.http.BasicHttpRequestTestTemplate>` or :java:extdoc:`AbstractHttpRequestTestTemplate <nablarch.test.core.http.AbstractHttpRequestTestTemplate>`, ``baseUri`` must be passed to the instance of the custom extension class. Since ``ExtendWith`` cannot pass parameters, also create a custom composed annotation.
+When extending :java:extdoc:`BasicHttpRequestTestTemplate <nablarch.test.core.http.BasicHttpRequestTestTemplate>` or :java:extdoc:`AbstractHttpRequestTestTemplate <nablarch.test.core.http.AbstractHttpRequestTestTemplate>`, ``baseUri`` must be passed to the instance of the custom support class. Since ``ExtendWith`` cannot pass parameters, also create a custom composed annotation.
 
-First, create a custom extension class that receives the test class and ``baseUri`` in its constructor.
+First, create a custom support class that receives the test class and ``baseUri`` in its constructor.
 
 .. code-block:: java
 
@@ -303,14 +303,14 @@ Next, create a composed annotation that can pass ``baseUri``.
 
   @Retention(RetentionPolicy.RUNTIME)
   @Target(ElementType.TYPE)
-  // Specify the Extension class for the custom extension that is created next
+  // Specify the custom Extension class that is created next
   @ExtendWith(CustomHttpRequestTestExtension.class)
   public @interface CustomHttpRequestTest {
       // Declare so that baseUri can be passed
       String baseUri();
   }
 
-Then, create the Extension class for the custom extension that is specified in ``ExtendWith``.
+Then, create the custom Extension class that is specified in ``ExtendWith``.
 
 .. code-block:: java
 
@@ -320,33 +320,33 @@ Then, create the Extension class for the custom extension that is specified in `
       protected TestEventDispatcher createSupport(Object testInstance, ExtensionContext context) {
           // Get the annotation information from the test class
           CustomHttpRequestTest annotation = findAnnotation(testInstance, CustomHttpRequestTest.class);
-          // Pass the baseUri information to the constructor of the custom extension class
+          // Pass the baseUri information to the constructor of the custom support class
           return new CustomHttpRequestTestSupport(testInstance.getClass(), annotation.baseUri());
       }
   }
 
-``findAnnotation(Object, Class)`` gets the information of an annotation configured on the test class. Use it to pass the ``baseUri`` value to the custom extension class. Only annotations configured directly on the test class can be obtained. Annotations configured on a superclass and annotations configured indirectly through other annotations cannot be obtained.
+``findAnnotation(Object, Class)`` gets the information of an annotation configured on the test class. Use it to pass the ``baseUri`` value to the custom support class. Only annotations configured directly on the test class can be obtained. Annotations configured on a superclass and annotations configured indirectly through other annotations cannot be obtained.
 
-Finally, configure the created composed annotation on the test class.
+Finally, annotate the test class with the created composed annotation.
 
 .. code-block:: java
 
-  // Configure the custom composed annotation on the test class (also configure baseUri)
+  // Annotate the test class with the custom composed annotation (also specify baseUri)
   @CustomHttpRequestTest(baseUri = "/custom/")
   class YourTest {
-      // Declare the custom extension class as a field
+      // Declare the custom support class as a field
       CustomHttpRequestTestSupport support;
 
       @Test
       void test() {
-          // Use the custom extension class in the test
+          // Use the custom support class in the test
           support.customMethod();
       }
   }
 
 Implement pre-processing and post-processing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-In an Extension class for a custom extension, pre-processing and post-processing of tests can be implemented by overriding four methods: ``beforeAll``, ``afterAll``, ``beforeEach``, and ``afterEach``. ``beforeAll`` and ``afterAll`` are executed for the entire test class, and ``beforeEach`` and ``afterEach`` are executed for each test method.
+In a custom Extension class, pre-processing and post-processing of tests can be implemented by overriding four methods: ``beforeAll``, ``afterAll``, ``beforeEach``, and ``afterEach``. ``beforeAll`` and ``afterAll`` are executed for the entire test class, and ``beforeEach`` and ``afterEach`` are executed for each test method.
 
 .. code-block:: java
 
@@ -365,11 +365,11 @@ In an Extension class for a custom extension, pre-processing and post-processing
 
 Reproduce JUnit 4's TestRule
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-If a custom extension class uses JUnit 4's ``org.junit.rules.TestRule``, it can be reproduced in JUnit 5 as well. However, since JUnit 5 cannot handle ``TestRule`` as it is, the reproduction is subject to the constraints described later.
+If a custom support class uses JUnit 4's ``org.junit.rules.TestRule``, it can be reproduced in JUnit 5 as well. However, since JUnit 5 cannot handle ``TestRule`` as is, the reproduction is subject to the constraints described below.
 
 .. important::
 
-  If JUnit 5 has an equivalent function, use the JUnit 5 function instead of porting the ``TestRule``. The constraints described later originate from the mechanism that reproduces ``TestRule``, so they do not apply if it is replaced with a JUnit 5 function.
+  If JUnit 5 has an equivalent function, use the JUnit 5 function instead of porting the ``TestRule``. The constraints described below originate from the mechanism that reproduces ``TestRule``, so they do not apply if it is replaced with a JUnit 5 function.
 
   .. list-table::
     :header-rows: 1
@@ -386,7 +386,7 @@ If a custom extension class uses JUnit 4's ``org.junit.rules.TestRule``, it can 
     * - ``ExternalResource``
       - A pair of ``BeforeEachCallback`` and ``AfterEachCallback``
 
-For example, assume the following custom extension class.
+For example, assume the following custom support class.
 
 .. code-block:: java
 
@@ -403,7 +403,7 @@ For example, assume the following custom extension class.
       }
   }
 
-In this case, override the ``resolveTestRules()`` method in the Extension class for the custom extension and implement it to return a list of the ``TestRule`` objects to be reproduced.
+In this case, override the ``resolveTestRules()`` method in the custom Extension class and implement it to return a list of the ``TestRule`` objects to be reproduced.
 
 .. code-block:: java
 
@@ -417,12 +417,12 @@ In this case, override the ``resolveTestRules()`` method in the Extension class 
       // 1. Override the resolveTestRules method
       @Override
       protected List<TestRule> resolveTestRules() {
-          // 2. Return the list of TestRule objects defined in the custom extension class
+          // 2. Return the list of TestRule objects defined in the custom support class
           return Collections.singletonList(((CustomTestSupport) support).customRule);
       }
   }
 
-When multiple ``TestRule`` objects are returned, the earlier a rule appears in the list, the further inside it is applied; the last one is the outermost. This is the same order as JUnit 4's ``RunRules``. Since the ``TestRule`` objects used internally by the testing framework are returned by another method, there is no need to base the list on the one returned by ``resolveTestRules()`` of the superclass.
+When multiple ``TestRule`` objects are returned, the earlier a rule appears in the list, the further inside it is applied; the last one is the outermost. This is the same order as JUnit 4's ``RunRules``. Since the ``TestRule`` objects used internally by the testing framework are returned by another method, there is no need to start from the list returned by the superclass's ``resolveTestRules()``.
 
 .. warning::
 
@@ -434,11 +434,11 @@ When multiple ``TestRule`` objects are returned, the earlier a rule appears in t
 
   * **When @BeforeEach fails**
 
-    * Neither the pre-processing nor the post-processing of ``TestRule`` is executed. If releasing resources is left to ``TestRule``, resources are leaked only in this case.
+    * Neither the pre-processing nor the post-processing of ``TestRule`` is executed. If you rely on ``TestRule`` to release resources, this is the one case in which they leak.
 
   * **Using Timeout together with DbAccessTestExtension**
 
-    * When ``Timeout`` is used together with :java:extdoc:`DbAccessTestExtension <nablarch.test.junit5.extension.db.DbAccessTestExtension>`, the test body cannot access the database. ``Timeout`` executes the test body in a separate thread, but the database connection and transaction are bound to the original thread, so they cannot be obtained from the test body. If the exception thrown when obtaining them is caught, the test succeeds even in this state. For the same reason, values bound to ``ThreadLocal`` in ``@BeforeEach`` or elsewhere are not visible from the test body either.
+    * When ``Timeout`` is used together with :java:extdoc:`DbAccessTestExtension <nablarch.test.junit5.extension.db.DbAccessTestExtension>`, the test body cannot access the database. ``Timeout`` executes the test body in a separate thread, but the database connection and transaction are bound to the original thread, so they cannot be obtained from the test body. If the test body catches the exception thrown when obtaining them, the test passes even in this state. For the same reason, values bound to ``ThreadLocal`` in ``@BeforeEach`` or elsewhere are not visible from the test body either.
 
   * **DynamicTest generated by @TestFactory**
 
@@ -446,8 +446,8 @@ When multiple ``TestRule`` objects are returned, the earlier a rule appears in t
 
   * **Test classes that use @Nested**
 
-    * ``TestRule`` objects retrieved from the custom extension class do not work correctly. This is because the Extension instance is shared between the outer class and the nested class, and the ``support`` field is overwritten by the instance created later. Do not use ``@Nested`` in test classes to which an Extension class is applied.
+    * ``TestRule`` objects retrieved from the custom support class do not work correctly. This is because the Extension instance is shared between the outer class and the nested class, and the ``support`` field is overwritten by the instance created later. Do not use ``@Nested`` in test classes to which an Extension class is applied.
 
-  Note that a ``TestRule`` that does not call ``base.evaluate()`` (skip type) and a ``TestRule`` that calls it two or more times (retry type) cannot be used. These can be noticed because the test fails with an exception.
+  Note that a ``TestRule`` that does not call ``base.evaluate()`` (such as one that skips tests) and a ``TestRule`` that calls it two or more times (such as one that retries tests) cannot be used. These cases are easy to notice because the test fails with an exception.
 
   The full list of which ``TestRule`` objects can be used and their constraints is in the Javadoc of :java:extdoc:`TestEventDispatcherExtension <nablarch.test.junit5.extension.event.TestEventDispatcherExtension>`.

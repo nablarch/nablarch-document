@@ -18,8 +18,8 @@ rectangle "YAML format" as Y {
   YD --> YF
 }
 legend right
-  One per request ID = Excel: file / YAML: directory
-  Data section = Excel: message sheet / YAML: message.yaml
+  Per request ID: one file (Excel) or one directory (YAML)
+  Data section: the message sheet (Excel) or message.yaml (YAML)
   The extension in Excel format depends on
   the fileExtensions setting (xlsx or xls)
 endlegend

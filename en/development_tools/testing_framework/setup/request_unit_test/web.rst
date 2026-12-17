@@ -27,7 +27,7 @@ Request unit tests of web applications run the application under test on the bui
     <scope>test</scope>
   </dependency>
 
-In the component configuration file for testing, describe the loading of the configuration file provided as the default settings and the registration of the factory that creates the built-in server.
+In the component configuration file for testing, import the configuration file provided as the default settings and register the factory that creates the built-in server.
 
 .. code-block:: xml
 
@@ -40,11 +40,11 @@ In the component configuration file for testing, describe the loading of the con
 
 .. tip::
 
-  If a :doc:`web project <../../../../application_framework/application_framework/blank_project/setup_blankProject/setup_Web>` is created from the archetype, the above dependencies and settings are already described.
+  If a :doc:`web project <../../../../application_framework/application_framework/blank_project/setup_blankProject/setup_Web>` is created from the archetype, the above dependencies and settings are already included.
 
 Register the setting items in the component configuration file
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-When the default settings (``nablarch/test/http-request-test.xml``) are loaded, :java:extdoc:`HttpTestConfiguration <nablarch.test.core.http.HttpTestConfiguration>` is registered with the component name ``httpTestConfiguration``. To change setting values that depend on the execution environment, overwrite this component with the same name. Place the overwriting description after the loading of the default settings. The main setting items are as follows. The default value column shows the values that take effect when the default settings are loaded.
+When the default settings (``nablarch/test/http-request-test.xml``) are loaded, :java:extdoc:`HttpTestConfiguration <nablarch.test.core.http.HttpTestConfiguration>` is registered with the component name ``httpTestConfiguration``. To change setting values that depend on the execution environment, overwrite this component with the same name. Place the overriding definition after the import of the default settings. The main setting items are as follows. The default value column shows the values that take effect when the default settings are loaded.
 
 .. list-table::
   :class: white-space-normal
@@ -135,7 +135,7 @@ When ``xmlComponentFile`` is set, the system repository is reinitialized with th
 
   If the default settings are not loaded and ``tempDirectory`` is not specified either, ``./work`` becomes the compilation directory due to the default behavior of the built-in server (Jetty). If ``./work`` does not exist, the temporary directory of the OS becomes the output destination.
 
-An example is shown below. The following values are set in ``sessionInfo``. Some items explicitly describe the same values as the default values.
+An example is shown below. The following values are set in ``sessionInfo``. Some items are explicitly set to the same values as the default values.
 
 .. list-table::
   :class: white-space-normal
@@ -193,7 +193,7 @@ An example is shown below. The following values are set in ``sessionInfo``. Some
 
 Suppress the copying of HTML resources
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-When the following system property is specified at test execution, HTML resources are not copied when the HTML dumps of :ref:`Request Unit Test (Web Application) <request_unit_test_web>` are output. If static HTML resources such as CSS and image files are not edited frequently, there is no need to copy the HTML resources every time a test is executed, so this system property may be set.
+When the following system property is specified at test execution, HTML resources are not copied when the HTML dumps of :ref:`Request Unit Test (Web Application) <request_unit_test_web>` are output. If static HTML resources such as CSS and image files are not edited frequently, there is no need to copy the HTML resources every time a test is executed, so you can set this system property.
 
 .. code-block:: bash
 
