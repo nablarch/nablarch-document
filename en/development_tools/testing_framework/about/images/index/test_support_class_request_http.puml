@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+hide members
+hide circle
+title Support classes for request unit tests\n(web application and RESTful web service)
+abstract class TestEventDispatcher
+class HttpRequestTestSupport
+abstract class AbstractHttpRequestTestTemplate
+abstract class BasicHttpRequestTestTemplate
+class SimpleRestTestSupport <<nablarch-testing-rest>>
+class RestTestSupport <<nablarch-testing-rest>>
+TestEventDispatcher <|-- HttpRequestTestSupport
+TestEventDispatcher <|-- SimpleRestTestSupport
+HttpRequestTestSupport <|-- AbstractHttpRequestTestTemplate
+AbstractHttpRequestTestTemplate <|-- BasicHttpRequestTestTemplate
+SimpleRestTestSupport <|-- RestTestSupport
+note bottom of BasicHttpRequestTestTemplate : Request unit test for\nweb applications
+note bottom of RestTestSupport : Request unit test for\nRESTful web services
+note bottom of SimpleRestTestSupport : Request unit test for\nRESTful web services
+@enduml

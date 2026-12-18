@@ -1,0 +1,15 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Output destination of the HTML dump
+folder "Dump directory" as D
+folder "Test class name" as C
+file "<data section name>_Shot<number>_<description>.html" as H
+file "HTML resources\n(style sheets, images, etc.)" as R
+folder "<dump directory name>_bk" as BK
+D --> C
+C --> H
+C --> R
+D ..> BK : Backed up if it\nalready exists
+@enduml

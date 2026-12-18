@@ -1,0 +1,23 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+skinparam sequenceMessageAlign left
+title What one call to execute() does
+participant "Support class\n(BasicHttpRequestTestTemplate)" as SUP
+participant "Test data" as TD
+database "Database" as DB
+participant "Test target\n(built-in server)" as SV
+SUP -> TD : Read the preparation data common to\nthe entire test class (setUpDb)
+SUP -> DB : Insert the preparation data
+SUP -> TD : Get the test shot list (testShots)
+loop For each test shot
+  SUP -> DB : Insert the preparation data of the test shot
+  SUP -> SUP : Generate ExecutionContext and HttpRequest
+  SUP -> SUP : Set a token if isValidToken is true
+  SUP -> SUP : Call beforeExecute
+  SUP -> SV : Send the request
+  SV --> SUP : Execution result
+  SUP -> SUP : Verify the execution result
+  SUP -> SUP : Call afterExecute
+end
+@enduml

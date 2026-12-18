@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Correspondence between test classes and test data (Excel format and YAML format)
+rectangle "Excel format" as E {
+  file "FooTest.java" as EJ
+  file "FooTest.xls" as EX
+  card "Sheet case01" as ES1
+  card "Sheet case02" as ES2
+  card "Data block\n(data type + identifier value)" as EB
+  card "Record definition / fields / data" as ER
+  EJ .. EX : Matched by\nthe same name
+  EX --> ES1
+  EX --> ES2
+  ES1 --> EB
+  EB --> ER
+}
+rectangle "YAML format" as Y {
+  file "FooTest.java" as YJ
+  folder "FooTest/" as YD
+  file "case01.yaml" as YS1
+  file "case02.yaml" as YS2
+  card "Data block\n(data type + identifier value)" as YB
+  card "Record definition / fields / data" as YR
+  YJ .. YD : Matched by\nthe same name
+  YD --> YS1
+  YD --> YS2
+  YS1 --> YB
+  YB --> YR
+}
+legend right
+  Data container = Excel: 1 file / YAML: 1 directory
+  Data section = Excel: 1 sheet / YAML: 1 file
+endlegend
+@enduml

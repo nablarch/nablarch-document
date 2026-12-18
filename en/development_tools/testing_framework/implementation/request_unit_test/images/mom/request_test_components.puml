@@ -1,0 +1,25 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+title Structure of a request unit test (messaging with MOM, message receiving)
+file "Test data" as TD
+rectangle "Test class" as TC
+rectangle "Support class\n(MessagingRequestTestSupport;\nfor receiving asynchronous message,\nits subclass MessagingReceiveTestSupport)" as SUP
+rectangle "Main class for testing\n(MainForRequestTesting)" as MAIN
+rectangle "Nablarch Application Framework" as NAF
+rectangle "Application to be tested" as APP
+rectangle "DbAccessTestSupport" as DATS
+rectangle "MQSupport" as MQS
+database "Database" as DB
+queue "Queue" as Q
+TD --> SUP
+TC --> SUP : Calls execute on\nthe injected instance
+SUP --> MAIN : Starts
+MAIN --> NAF : Starts
+NAF --> APP : Executes
+SUP --> DATS : Inserts preparation data\nand checks results\n(database)
+SUP --> MQS : Builds the request message and\nthe expected value of the\nresponse message from the test data
+SUP --> Q : Puts the request message and\ntakes out the response message
+DATS --> DB
+@enduml

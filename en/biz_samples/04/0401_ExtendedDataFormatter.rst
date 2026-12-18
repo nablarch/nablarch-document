@@ -174,7 +174,7 @@ How to write test data
   However, writing URL-encoded data directly into an Excel file is not practical in terms of readability, maintainability and work efficiency.
   Therefore, the test data converter is specified as shown in the following example.
 
-  For test data converters, see How to use the automatic test framework in the Programming/Unit test guide.
+  For test data converters, see :ref:`Implement test data conversion processing <testdata_setting-test_data_converter>`.
 
   **Component configuration file**
 

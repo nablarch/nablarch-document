@@ -1,0 +1,29 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+skinparam sequenceMessageAlign left
+title Processing order of one test shot
+participant "Support class\n(BatchRequestTestSupport)" as SUP
+participant "Test data" as TD
+database "Table" as DB
+participant "Main class for testing\n(MainForRequestTesting)" as MAIN
+participant "Batch to be tested" as APP
+group Preparation of input data
+  SUP -> TD : Read preparation data, input files,\nand expected values
+  SUP -> DB : Insert preparation data into the database
+  SUP -> SUP : Create input files
+  SUP -> SUP : Register expected logs
+  SUP -> SUP : Register expected values\nof request messages
+end
+group Starting the main class
+  SUP -> MAIN : Start
+  MAIN -> APP : Execute
+  APP --> MAIN
+  MAIN --> SUP : Exit code
+end
+group Checking the output results
+  SUP -> SUP : Compare the status code
+  SUP -> DB : Compare the database update contents
+  SUP -> SUP : Compare output files,\nrequest messages, and logs
+end
+@enduml
