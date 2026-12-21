@@ -1,0 +1,22 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName "Noto Sans JP"
+hide members
+hide circle
+title Instance creation and injection by the Extension class
+class TestSupport
+class CustomTestSupport
+class TestEventDispatcherExtension
+class TestSupportExtension
+class CustomTestSupportExtension
+class "Test class" as TC
+TestSupport <|-- CustomTestSupport
+TestEventDispatcherExtension <|-- TestSupportExtension
+TestSupportExtension <|-- CustomTestSupportExtension
+CustomTestSupportExtension ..> CustomTestSupport : Creates with\ncreateSupport()
+CustomTestSupport --> TC : Injected\ninto a field
+note bottom of CustomTestSupport : Custom support class\ncreated by the user
+note bottom of CustomTestSupportExtension : Custom Extension class\ncreated by the user
+@enduml

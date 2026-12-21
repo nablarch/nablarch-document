@@ -1,27 +1,21 @@
-==========================================================
-Testing framework
-==========================================================
+Testing Framework
+==================================================
+The testing framework is a JUnit-based framework that provides functions to support testing of Nablarch applications.
 
+This guide consists of the following four parts.
+
+:doc:`about/index` describes the basics common to both architects (who set up and configure the testing framework) and application programmers (who implement tests), such as the types of tests and the architecture. Read this page first, whatever your role.
+
+:doc:`setup/index` describes the setup and configuration performed by architects.
+
+:doc:`implementation/index` describes how application programmers write test data and implement test code.
+
+:doc:`tools/index` describes how to use the tools provided by the testing framework.
 
 .. toctree::
-   :maxdepth: 1
-   :titlesonly:
+   :maxdepth: 2
 
-   guide/development_guide/05_UnitTestGuide/index
-   guide/development_guide/06_TestFWGuide/index
-   guide/development_guide/08_TestTools/index
-
-Test implementers who use testing frameworks to implement functional tests should refer to :ref:`unitTestGuide`.
-For architects who will be adopting testing frameworks, refer to :ref:`testFWGuide`.
-
-.. important::
-
-  The testing framework does not support the following platforms and libraries: 
-  For this reason, testing framework such as `JUnit (external site) <https://junit.org/junit5/>`_  should be used for testing applications that use these platforms and libraries.
-
-  * :ref:`Jakarta Batch-compliant batch application <jsr352_batch>`
-
-.. important::
-
-  The testing framework does not support multi-thread functions. 
-  Testing of multi-threaded functions should be performed with tests that do not use the testing framework (such as integration tests).
+   about/index
+   setup/index
+   implementation/index
+   tools/index
